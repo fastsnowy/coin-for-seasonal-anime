@@ -4,13 +4,16 @@ import { DB_VIEWS } from "@/config/database";
 import { getAnimeByIds } from "@/lib/anime-data";
 import { createSupabaseServerClient } from "@/lib/supabaseClient";
 import type { Metadata } from "next";
-import { siteName } from "@/config/constant";
+import { siteDescription, siteName } from "@/config/constant";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
 import Link from "next/link";
 import { CircleAlert } from "lucide-react";
-import { getSeasonName, type Season } from "@/lib/seasons";
+import { toSeasonLabel } from "@/lib/seasons";
+import { RESULT_IMAGE_SIZE } from "@/app/api/og/results/image";
 import { ShareButtons } from "@/components/share-buttons";
+
+const resultImagePath = (id: string) => `/api/og/results?id=${encodeURIComponent(id)}`;
 
 function ErrorPage({
   message,
@@ -71,21 +74,30 @@ export async function generateMetadata({
     (acc, item) => acc + (item.coin_value ?? 0),
     0,
   );
-
-  const firstVote = data[0];
-  const seasonMatch = firstVote?.season?.match(
-    /^(\d{4})-(spring|summer|autumn|winter)$/,
-  );
-  const year = seasonMatch ? seasonMatch[1] : "";
-  const season = seasonMatch ? (seasonMatch[2] as Season) : "spring";
-  const seasonNameText = seasonMatch ? getSeasonName(season) : "";
-  const seasonText = seasonMatch
-    ? `${year}年${seasonNameText}アニメ`
-    : "アニメ";
-  const titleText = `${seasonText}に合計${totalCoins}枚のコインを賭けました！`;
+  const title = `${toSeasonLabel(data[0]?.season)}に合計${totalCoins}枚のコインを賭けました！`;
+  const image = {
+    url: resultImagePath(id),
+    width: RESULT_IMAGE_SIZE.width,
+    height: RESULT_IMAGE_SIZE.height,
+    alt: title,
+  };
 
   return {
-    title: `${titleText} | ${siteName}`,
+    title: `${title} | ${siteName}`,
+    openGraph: {
+      title,
+      description: siteDescription,
+      type: "website",
+      siteName,
+      url: `/results?id=${encodeURIComponent(id)}`,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: siteDescription,
+      images: [image],
+    },
   };
 }
 
@@ -167,16 +179,8 @@ export default async function Page({
     0,
   );
 
-  const seasonMatch = firstVote.season.match(
-    /^(\d{4})-(spring|summer|autumn|winter)$/,
-  );
-  const year = seasonMatch ? seasonMatch[1] : "";
-  const season = seasonMatch ? (seasonMatch[2] as Season) : "spring";
-  const seasonNameText = seasonMatch ? getSeasonName(season) : "";
-  const seasonText = seasonMatch
-    ? `${year}年${seasonNameText}アニメ`
-    : "アニメ";
-  const shareText = `${seasonText}に合計${totalCoins}枚のコインを賭けました！\n\n#anicoy\n`;
+  const seasonText = toSeasonLabel(firstVote.season);
+  const shareText = `${seasonText}に合計${totalCoins}枚のコインを賭けました！ #anicoy`;
 
   return (
     <main className="min-h-dvh bg-background">
@@ -210,7 +214,7 @@ export default async function Page({
                 この結果をシェアする
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
-                <ShareButtons shareText={shareText} />
+                <ShareButtons shareText={shareText} imageUrl={resultImagePath(id)} />
               </div>
             </div>
           </div>

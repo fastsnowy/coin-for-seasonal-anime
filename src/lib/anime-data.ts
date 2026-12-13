@@ -3,8 +3,8 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { GET_ANIME_DETAILS, GET_ANIME_DETAILS_BY_IDS } from "@/gql";
 import { type Anime, PLACEHOLDER_IMAGE, toAnimeList } from "./annict-works";
-import { fetchOgImageUrl } from "./og-image";
-import { isAnnictImageUrl, ogImageProxyPath } from "./og-image-proxy";
+import { fetchOgImageUrl, fetchPublic, readBodyWithLimit } from "./og-image";
+import { isAnnictImageUrl, ogImageProxyPath, toImageSourceUrl, toRasterDataUri } from "./og-image-proxy";
 import { getOgImageProxySecret } from "./og-image-secret";
 
 export type { Anime } from "./annict-works";
@@ -88,4 +88,26 @@ export function getAnimeByYearAndSeason(
 
 export function getAnimeByIds(annictIds: number[]): Promise<Anime[]> {
   return fetchAnnictWorks(GET_ANIME_DETAILS_BY_IDS(annictIds));
+}
+
+const THUMBNAIL_TIMEOUT_MS = 3_000;
+const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024;
+
+/** 作品画像を共有画像に埋め込む data URI で返す。取得できない・PNG/JPEG でない・時間切れなら undefined */
+export async function loadThumbnailDataUri(image: string): Promise<string | undefined> {
+  const source = toImageSourceUrl(image);
+  if (!source) return undefined;
+  try {
+    const fetched = await fetchPublic(new URL(source), "image/jpeg,image/png;q=0.9", {
+      signal: AbortSignal.timeout(THUMBNAIL_TIMEOUT_MS),
+    });
+    if (!fetched?.res.ok) {
+      await fetched?.res.body?.cancel().catch(() => undefined);
+      return undefined;
+    }
+    const body = await readBodyWithLimit(fetched.res, MAX_THUMBNAIL_BYTES, true);
+    return body ? toRasterDataUri(body) : undefined;
+  } catch {
+    return undefined;
+  }
 }
