@@ -180,7 +180,7 @@ export default async function Page({
   );
 
   const seasonText = toSeasonLabel(firstVote.season);
-  const shareText = `${seasonText}に合計${totalCoins}枚のコインを賭けました！\n\n#anicoy\n`;
+  const shareText = `${seasonText}に合計${totalCoins}枚のコインを賭けました！ #anicoy`;
 
   return (
     <main className="min-h-dvh bg-background">

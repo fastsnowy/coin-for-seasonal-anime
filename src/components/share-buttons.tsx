@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Copy, ImageDown, Share, Twitter } from "lucide-react";
 import { toast } from "sonner";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { type MouseEvent, useEffect, useState, useSyncExternalStore } from "react";
 
 type ShareButtonsProps = {
   shareText: string;
@@ -13,10 +13,13 @@ type ShareButtonsProps = {
 const subscribe = () => () => {};
 const emptyString = () => "";
 
+const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
+
 export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
   const url = useSyncExternalStore(subscribe, () => window.location.href, emptyString);
   const canShare = useSyncExternalStore(subscribe, () => typeof navigator.share === "function", () => false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const text = `${shareText}\n${url}`;
 
   // iOS Safari はクリック後に await を挟むと share() を拒否するため、画像は先に取得しておく
   useEffect(() => {
@@ -28,38 +31,29 @@ export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
     return () => controller.abort();
   }, [imageUrl]);
 
-  const canShareImage = imageFile !== null && canShare && navigator.canShare?.({ files: [imageFile] }) === true;
+  const files = imageFile ? [imageFile] : [];
+  const canShareFiles = canShare && files.length > 0 && navigator.canShare?.({ files }) === true;
 
-  const handleImage = async () => {
-    if (!imageFile) return;
-    if (canShareImage) {
-      try {
-        await navigator.share({ files: [imageFile], text: `${shareText}${url}` });
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        toast.error("共有に失敗しました");
-      }
-      return;
+  const share = async () => {
+    try {
+      await navigator.share(canShareFiles ? { files, text } : { text });
+    } catch (error) {
+      if (!isAbort(error)) toast.error("共有に失敗しました");
     }
-    const href = URL.createObjectURL(imageFile);
-    const link = document.createElement("a");
-    link.href = href;
-    link.download = imageFile.name;
-    link.click();
-    URL.revokeObjectURL(href);
-    toast.success("画像を保存しました。Xの投稿画面で添付できます");
   };
 
-  const handleNativeShare = async () => {
-    try {
-      await navigator.share({
-        text: shareText,
-        url,
-      });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      toast.error("共有に失敗しました");
+  // X の投稿URLは画像を添付できないため、ファイル共有できない環境では画像をクリップボードに入れて貼り付けてもらう
+  const handleX = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (canShareFiles) {
+      event.preventDefault();
+      void share();
+      return;
     }
+    if (!imageFile || typeof ClipboardItem === "undefined") return;
+    navigator.clipboard
+      .write([new ClipboardItem({ [imageFile.type]: imageFile })])
+      .then(() => toast.success("画像をコピーしました。投稿画面に貼り付けると添付できます"))
+      .catch(() => undefined);
   };
 
   const handleCopyUrl = async () => {
@@ -71,9 +65,18 @@ export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
     }
   };
 
+  const handleSaveImage = () => {
+    if (!imageFile) return;
+    const href = URL.createObjectURL(imageFile);
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = imageFile.name;
+    link.click();
+    URL.revokeObjectURL(href);
+  };
+
   const twitterUrl = new URL("https://twitter.com/intent/tweet");
-  twitterUrl.searchParams.set("text", shareText);
-  twitterUrl.searchParams.set("url", url);
+  twitterUrl.searchParams.set("text", text);
 
   return (
     <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -81,7 +84,7 @@ export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
         <Button
           variant="default"
           className="w-full sm:w-auto gap-2"
-          onClick={handleNativeShare}
+          onClick={share}
         >
           <Share className="w-4 h-4" />
           シェアする
@@ -96,6 +99,7 @@ export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
           href={twitterUrl.toString()}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={handleX}
         >
           <Twitter className="w-4 h-4 fill-current" />
           Xでシェア
@@ -112,11 +116,11 @@ export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
       <Button
         variant="outline"
         className="w-full sm:w-auto gap-2"
-        onClick={handleImage}
+        onClick={handleSaveImage}
         disabled={!imageFile}
       >
         <ImageDown className="w-4 h-4" />
-        {canShareImage ? "画像でシェア" : "画像を保存"}
+        画像を保存
       </Button>
     </div>
   );
