@@ -90,6 +90,46 @@ export function getAnimeByIds(annictIds: number[]): Promise<Anime[]> {
   return fetchAnnictWorks(GET_ANIME_DETAILS_BY_IDS(annictIds));
 }
 
+const ANNICT_IDS_CHUNK_SIZE = 200;
+
+/** 複数の作品IDをチャンク分割して取得し、IDをキーとするマップで返す */
+export async function getAnimeMapByIds(
+  annictIds: number[],
+): Promise<Record<number, Anime>> {
+  const uniqueIds = Array.from(
+    new Set(
+      annictIds.filter(
+        (id) => Number.isSafeInteger(id) && id > 0 && id <= 2147483647,
+      ),
+    ),
+  );
+  if (uniqueIds.length === 0) return {};
+
+  const chunks: number[][] = [];
+  for (let i = 0; i < uniqueIds.length; i += ANNICT_IDS_CHUNK_SIZE) {
+    chunks.push(uniqueIds.slice(i, i + ANNICT_IDS_CHUNK_SIZE));
+  }
+
+  const results = await Promise.all(
+    chunks.map(async (chunk) => {
+      try {
+        return await getAnimeByIds(chunk);
+      } catch (error) {
+        console.error("Failed to fetch anime chunk", error);
+        return [] as Anime[];
+      }
+    }),
+  );
+
+  const map: Record<number, Anime> = {};
+  for (const animeList of results) {
+    for (const anime of animeList) {
+      map[anime.id] = anime;
+    }
+  }
+  return map;
+}
+
 const THUMBNAIL_TIMEOUT_MS = 3_000;
 const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024;
 
