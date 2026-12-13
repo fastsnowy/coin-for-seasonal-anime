@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { toSafeHttpUrl } from "./safe-url";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -27,6 +28,24 @@ export function verifyImageSignature(imageUrl: string, sig: string | null, secre
 /** プロキシ経由の同一オリジン画像URL (Annict 以外のホストの画像は混在コンテンツ回避にも使う) (外部サイトの CORP: same-origin を回避するため) */
 export function ogImageProxyPath(imageUrl: string, secret: string): string {
   return `/api/og-image?u=${encodeURIComponent(imageUrl)}&sig=${signImageUrl(imageUrl, secret)}`;
+}
+
+const PROXY_PATH_PREFIX = "/api/og-image?";
+
+/** 作品画像の取得元URL。プロキシのパスは署名済みの元URLに戻し、プレースホルダ (相対パス) は画像なしとする */
+export function toImageSourceUrl(image: string): string | undefined {
+  const raw = image.startsWith(PROXY_PATH_PREFIX)
+    ? new URLSearchParams(image.slice(PROXY_PATH_PREFIX.length)).get("u")
+    : image;
+  return toSafeHttpUrl(raw);
+}
+
+/** 画像描画で扱える PNG / JPEG だけを中身のバイト列で判定し、data URI にする (Content-Type は信用しない) */
+export function toRasterDataUri(bytes: Uint8Array): string | undefined {
+  const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (!isPng && !isJpeg) return undefined;
+  return `data:image/${isPng ? "png" : "jpeg"};base64,${Buffer.from(bytes).toString("base64")}`;
 }
 
 /** Annict 自身の画像ホスト (CORP 制限がなくそのまま表示できる)。`annict.com.evil.com` のような類似ホストは含まない */

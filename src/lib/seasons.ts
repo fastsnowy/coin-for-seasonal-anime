@@ -59,3 +59,9 @@ export function getSeasonType(
   }
   return "past";
 }
+
+/** "2026-winter" -> "2026年冬アニメ"。形式外は "アニメ" */
+export function toSeasonLabel(seasonId: string | null | undefined): string {
+  const match = seasonId?.match(/^(\d{4})-(spring|summer|autumn|winter)$/);
+  return match ? `${match[1]}年${getSeasonName(match[2] as Season)}アニメ` : "アニメ";
+}
