@@ -1,0 +1,3 @@
+# Require owner review for AEL specs, locks, and CI/CD gates
+/.ael/ @fastsnowy
+/.github/ @fastsnowy
