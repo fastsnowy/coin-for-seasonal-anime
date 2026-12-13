@@ -1,0 +1,482 @@
+{
+  "entities": {
+    "invariant.external_url_and_css_sanitization": {
+      "verifier_symbols": {
+        "tests::security.test::annict_s_shared_no_image_placeholder_is_not_treated_as_a_real_image": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e8b56caba700a0c2fd0c08cb6b7413432aac429da1dcb4b3a156184293a38c4e"
+        },
+        "tests::security.test::annict_works_are_normalized_before_reaching_the_ui": {
+          "file": "tests/security.test.ts",
+          "body_hash": "407198be03dcb7c2b65060655fe5973f424178f9113bd6f2543a6215c9598086"
+        },
+        "tests::security.test::external_urls_from_annict_are_limited_to_http_s": {
+          "file": "tests/security.test.ts",
+          "body_hash": "f1c030a224cbfb711832c51a1b5c15e1568ed7cf2c0778360fbed2bea980d72d"
+        }
+      }
+    },
+    "invariant.graphql_query_input_validation": {
+      "verifier_symbols": {
+        "tests::security.test::graphql_builders_reject_injected_strings_and_invalid_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "f51fe392ade82eaab593c98f619013bc565ce79fa7c4f6bab825c245d07a8011"
+        }
+      }
+    },
+    "invariant.migrations_bootstrap_and_preserve_data": {
+      "verifier_symbols": {
+        "tests::migration-bootstrap.test::all_migrations_bootstrap_a_fresh_database_without_legacy_tables": {
+          "file": "tests/migration-bootstrap.test.ts",
+          "body_hash": "1af81d312906e9a9c6ea39444b82cd7c7cdbf27754d743b7675fcb3954c2cc90"
+        },
+        "tests::migration-bootstrap.test::legacy_import_preserves_source_data_and_remains_idempotent": {
+          "file": "tests/migration-bootstrap.test.ts",
+          "body_hash": "ad341d1f18544c1d60a9d5410bd6db09b5d7df351918539e78f69494a46f6897"
+        }
+      }
+    },
+    "invariant.non_anonymous_account_deletion": {
+      "verifier_files": {
+        "tests/database-security.test.ts": {
+          "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        }
+      }
+    },
+    "invariant.oauth_redirect_trusted_origin_only": {
+      "verifier_symbols": {
+        "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+        },
+        "tests::security.test::oauth_next_paths_stay_on_the_same_origin": {
+          "file": "tests/security.test.ts",
+          "body_hash": "5dc6059ad7e139cd53b4322eacca763e4f6b6b6143e89de42d63f95980d0ed0b"
+        }
+      }
+    },
+    "invariant.raster_image_only_and_bounded": {
+      "verifier_symbols": {
+        "tests::security.test::ogp_image_proxy_only_serves_small_raster_images": {
+          "file": "tests/security.test.ts",
+          "body_hash": "8325efb8eefb7ceb0fc60021dc8eb6b1333d1d3a683238f4b0f198941843d196"
+        },
+        "tests::security.test::ogp_image_proxy_rejects_non_public_sites_and_streamed_bodies_over_the_cap": {
+          "file": "tests/security.test.ts",
+          "body_hash": "a6c1b4108ebac551e056116e27be98db3466837eeeab32bce45a5565815284ee"
+        }
+      }
+    },
+    "invariant.signed_image_proxy_only": {
+      "verifier_symbols": {
+        "tests::security.test::ogp_image_proxy_urls_must_carry_a_valid_hmac_signature": {
+          "file": "tests/security.test.ts",
+          "body_hash": "fe83b2795a1b4c2d4cfae94274297126b32965f767ccedfd38d642cadae7b7f8"
+        }
+      }
+    },
+    "invariant.ssrf_private_network_isolation": {
+      "verifier_symbols": {
+        "tests::security.test::connect_time_dns_lookup_only_returns_validated_public_addresses": {
+          "file": "tests/security.test.ts",
+          "body_hash": "6ded490b1617c391db1ab3856d46c80cd9213f9db9dc89595fbc14d06111fb0d"
+        },
+        "tests::security.test::ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses": {
+          "file": "tests/security.test.ts",
+          "body_hash": "30a8d0bccece7b5a1a06f0d8abbe583d974a24ef412e1416305bd8039c014039"
+        },
+        "tests::security.test::the_ssrf_safe_agent_refuses_to_connect_when_a_hostname_resolves_to_loopback": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e9ce6a91ca37f957e1be2bb81b71ba86ebe5e92fe28925c6b126f9a91c8cd685"
+        }
+      }
+    },
+    "invariant.vote_owner_isolation_and_column_grants": {
+      "verifier_files": {
+        "tests/database-security.test.ts": {
+          "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        }
+      }
+    },
+    "invariant.vote_payload_bounds": {
+      "verifier_symbols": {
+        "tests::security.test::vote_deletion_only_accepts_uuid_group_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "745e59cfb62ce9dd98454e0a029f39093f0679da145edc1a5db761d4f79522bf"
+        },
+        "tests::security.test::vote_input_bounds_payloads_and_rejects_duplicate_anime_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "985f363db276c9bf64c59da94379572d684efe03e5efa45ec9c5800109148dec"
+        }
+      }
+    },
+    "measure.max_coins_per_anime": {
+      "verifier_symbols": {
+        "tests::security.test::vote_input_bounds_payloads_and_rejects_duplicate_anime_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "985f363db276c9bf64c59da94379572d684efe03e5efa45ec9c5800109148dec"
+        }
+      }
+    },
+    "measure.max_items_per_vote": {
+      "verifier_symbols": {
+        "tests::security.test::vote_input_bounds_payloads_and_rejects_duplicate_anime_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "985f363db276c9bf64c59da94379572d684efe03e5efa45ec9c5800109148dec"
+        }
+      }
+    },
+    "measure.og_negative_cache_max_entries": {
+      "verifier_symbols": {
+        "tests::security.test::ogp_fetch_failures_are_classified_so_only_definitive_results_get_cached": {
+          "file": "tests/security.test.ts",
+          "body_hash": "ca4da0c905f8bdaf260522cc23e5168892d4a4f67ae19d6f0a9a5fe1b7e9dcd5"
+        }
+      }
+    },
+    "measure.og_proxy_max_image_bytes": {
+      "verifier_symbols": {
+        "tests::security.test::ogp_image_proxy_only_serves_small_raster_images": {
+          "file": "tests/security.test.ts",
+          "body_hash": "8325efb8eefb7ceb0fc60021dc8eb6b1333d1d3a683238f4b0f198941843d196"
+        },
+        "tests::security.test::ogp_image_proxy_rejects_non_public_sites_and_streamed_bodies_over_the_cap": {
+          "file": "tests/security.test.ts",
+          "body_hash": "a6c1b4108ebac551e056116e27be98db3466837eeeab32bce45a5565815284ee"
+        }
+      }
+    },
+    "component.config": {
+      "signatures": {
+        "next.config::nextConfig": {
+          "file": "next.config.ts",
+          "signature_hash": "00d547979e8c9623c80f1f3255980285867a2df7045dc61e5c99e76b6a65e6d6"
+        }
+      }
+    },
+    "state.voting::coins_ledger": {
+      "verifier_files": {
+        "tests/database-security.test.ts": {
+          "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        },
+        "tests/migration-bootstrap.test.ts": {
+          "content_hash": "46cc47b7c7908ee49867124e8222be07dc66c03a1b22801a866e5db6f391e735"
+        }
+      }
+    },
+    "operation.anime_domain::build_ids_query": {
+      "signatures": {
+        "src::gql::GET_ANIME_DETAILS_BY_IDS": {
+          "file": "src/gql/index.ts",
+          "signature_hash": "c5659906ba6894ac3e9cd3b19980ae9b16ec2354ec60fd65e13d90752fc8e168"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::graphql_builders_reject_injected_strings_and_invalid_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "f51fe392ade82eaab593c98f619013bc565ce79fa7c4f6bab825c245d07a8011"
+        }
+      }
+    },
+    "operation.anime_domain::build_season_query": {
+      "signatures": {
+        "src::gql::GET_ANIME_DETAILS": {
+          "file": "src/gql/index.ts",
+          "signature_hash": "0860f71255bf3a89d45ae77755915e114563846b38a99c3600abfeb82156bd2f"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::graphql_builders_reject_injected_strings_and_invalid_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "f51fe392ade82eaab593c98f619013bc565ce79fa7c4f6bab825c245d07a8011"
+        }
+      }
+    },
+    "operation.anime_domain::normalize_annict_works": {
+      "signatures": {
+        "src::lib::annict-works::toAnimeList": {
+          "file": "src/lib/annict-works.ts",
+          "signature_hash": "59acea4fc564f621f7a09d6ccb8f4c08b4d0711c2f813c282831431644400c75"
+        },
+        "src::lib::safe-url::toCssUrl": {
+          "file": "src/lib/safe-url.ts",
+          "signature_hash": "0e8d865ea10a1dc52466cf78180b0ac218c4aa2209def3ccb14767866728026d"
+        },
+        "src::lib::safe-url::toSafeHttpUrl": {
+          "file": "src/lib/safe-url.ts",
+          "signature_hash": "29c9901b2bfbca3e973f108aa0bd4cb099748a1a604a207ca5dba05792053373"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::annict_s_shared_no_image_placeholder_is_not_treated_as_a_real_image": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e8b56caba700a0c2fd0c08cb6b7413432aac429da1dcb4b3a156184293a38c4e"
+        },
+        "tests::security.test::annict_works_are_normalized_before_reaching_the_ui": {
+          "file": "tests/security.test.ts",
+          "body_hash": "407198be03dcb7c2b65060655fe5973f424178f9113bd6f2543a6215c9598086"
+        },
+        "tests::security.test::external_urls_from_annict_are_limited_to_http_s": {
+          "file": "tests/security.test.ts",
+          "body_hash": "f1c030a224cbfb711832c51a1b5c15e1568ed7cf2c0778360fbed2bea980d72d"
+        }
+      }
+    },
+    "operation.annict_catalog::fetch_seasonal_anime": {
+      "signatures": {
+        "src::lib::anime-data::getAnimeByIds": {
+          "file": "src/lib/anime-data.ts",
+          "signature_hash": "794fa6995f19beb29f0f15ac9d77a3db23957879dc855099c2a470b73e7449e2"
+        },
+        "src::lib::anime-data::getAnimeByYearAndSeason": {
+          "file": "src/lib/anime-data.ts",
+          "signature_hash": "29f1862efc3133cdb144085b36ab3db662af6bddf6ee9178eec6b1e8a53cfbc4"
+        },
+        "src::lib::anime-data::withOfficialSiteImages": {
+          "file": "src/lib/anime-data.ts",
+          "signature_hash": "845b8099da92b74c61d2f5a85c5750e91f6ac821a83e8b4066303881db5ac0c5"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::ogp_fetch_failures_are_classified_so_only_definitive_results_get_cached": {
+          "file": "tests/security.test.ts",
+          "body_hash": "ca4da0c905f8bdaf260522cc23e5168892d4a4f67ae19d6f0a9a5fe1b7e9dcd5"
+        }
+      }
+    },
+    "operation.auth_web::annict_oauth_actions": {
+      "signatures": {
+        "src::lib::auth-actions::linkAnnict": {
+          "file": "src/lib/auth-actions.ts",
+          "signature_hash": "50a96ea34ae992cdc570666f37d4dc2f779395c682ad3e2d27e44a5ddb868913"
+        },
+        "src::lib::auth-actions::loginWithAnnict": {
+          "file": "src/lib/auth-actions.ts",
+          "signature_hash": "2866d3e871d8200318a562757fb1503a0fd6be14ec53f164c518140252a44906"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+        }
+      }
+    },
+    "operation.auth_web::annict_userinfo_proxy": {
+      "signatures": {
+        "src::app::api::annict-userinfo::route::GET": {
+          "file": "src/app/api/annict-userinfo/route.ts",
+          "signature_hash": "e8da0000ebb32d3d97bad41dd76b50e4353b337eb8f5a40fd3e71d00e51267ff"
+        }
+      }
+    },
+    "operation.auth_web::delete_account": {
+      "signatures": {
+        "src::lib::auth-actions::deleteAccount": {
+          "file": "src/lib/auth-actions.ts",
+          "signature_hash": "46a364efce430f13c62078b304f43f364963e183acbad95e6d03c8ec423ad719"
+        }
+      },
+      "verifier_files": {
+        "tests/database-security.test.ts": {
+          "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        }
+      }
+    },
+    "operation.auth_web::oauth_callback": {
+      "signatures": {
+        "src::app::auth::callback::route::GET": {
+          "file": "src/app/auth/callback/route.ts",
+          "signature_hash": "e8da0000ebb32d3d97bad41dd76b50e4353b337eb8f5a40fd3e71d00e51267ff"
+        },
+        "src::lib::auth-redirect::sanitizeNextPath": {
+          "file": "src/lib/auth-redirect.ts",
+          "signature_hash": "e51e5bfd20a7ff87dc4a3e7831fcb9ecfb0026307796e95ffa6ee5f6138dd2dc"
+        },
+        "src::lib::site-origin::getSiteOrigin": {
+          "file": "src/lib/site-origin.ts",
+          "signature_hash": "7b622869445ec214d239dbda0d157e227189bb1ffa91e4b938804a6e041430c0"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+        },
+        "tests::security.test::oauth_next_paths_stay_on_the_same_origin": {
+          "file": "tests/security.test.ts",
+          "body_hash": "5dc6059ad7e139cd53b4322eacca763e4f6b6b6143e89de42d63f95980d0ed0b"
+        }
+      }
+    },
+    "operation.auth_web::otp_confirm": {
+      "signatures": {
+        "src::app::auth::confirm::route::GET": {
+          "file": "src/app/auth/confirm/route.ts",
+          "signature_hash": "e8da0000ebb32d3d97bad41dd76b50e4353b337eb8f5a40fd3e71d00e51267ff"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+        },
+        "tests::security.test::oauth_next_paths_stay_on_the_same_origin": {
+          "file": "tests/security.test.ts",
+          "body_hash": "5dc6059ad7e139cd53b4322eacca763e4f6b6b6143e89de42d63f95980d0ed0b"
+        }
+      }
+    },
+    "operation.delete_user_fn::delete_authenticated_user": {
+      "verifier_files": {
+        "tests/database-security.test.ts": {
+          "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        }
+      }
+    },
+    "operation.og_proxy::fetch_og_image_url": {
+      "signatures": {
+        "src::lib::og-image::createSafeAgent": {
+          "file": "src/lib/og-image.ts",
+          "signature_hash": "8e4bde8bc50826ee70fcb9b4cf872d2f8c85aa4369aaed48bd940721f4659d0c"
+        },
+        "src::lib::og-image::fetchOgImageUrl": {
+          "file": "src/lib/og-image.ts",
+          "signature_hash": "83a1fb9070dc02b41dbca16dc02e2af70abbdf6f5dac3300d2e10fd35fdc5858"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::connect_time_dns_lookup_only_returns_validated_public_addresses": {
+          "file": "tests/security.test.ts",
+          "body_hash": "6ded490b1617c391db1ab3856d46c80cd9213f9db9dc89595fbc14d06111fb0d"
+        },
+        "tests::security.test::ogp_fetch_failures_are_classified_so_only_definitive_results_get_cached": {
+          "file": "tests/security.test.ts",
+          "body_hash": "ca4da0c905f8bdaf260522cc23e5168892d4a4f67ae19d6f0a9a5fe1b7e9dcd5"
+        },
+        "tests::security.test::ogp_image_extraction_handles_real_world_meta_variations": {
+          "file": "tests/security.test.ts",
+          "body_hash": "ba771ab0b58ca6ea55db8d2f46b1c5e7cc93d7eb10e6b24ada3c57c22be5affb"
+        },
+        "tests::security.test::ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses": {
+          "file": "tests/security.test.ts",
+          "body_hash": "30a8d0bccece7b5a1a06f0d8abbe583d974a24ef412e1416305bd8039c014039"
+        },
+        "tests::security.test::the_ssrf_safe_agent_refuses_to_connect_when_a_hostname_resolves_to_loopback": {
+          "file": "tests/security.test.ts",
+          "body_hash": "e9ce6a91ca37f957e1be2bb81b71ba86ebe5e92fe28925c6b126f9a91c8cd685"
+        }
+      }
+    },
+    "operation.og_proxy::serve_proxied_image": {
+      "signatures": {
+        "src::app::api::og-image::route::GET": {
+          "file": "src/app/api/og-image/route.ts",
+          "signature_hash": "e8da0000ebb32d3d97bad41dd76b50e4353b337eb8f5a40fd3e71d00e51267ff"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::ogp_image_proxy_only_serves_small_raster_images": {
+          "file": "tests/security.test.ts",
+          "body_hash": "8325efb8eefb7ceb0fc60021dc8eb6b1333d1d3a683238f4b0f198941843d196"
+        },
+        "tests::security.test::ogp_image_proxy_rejects_non_public_sites_and_streamed_bodies_over_the_cap": {
+          "file": "tests/security.test.ts",
+          "body_hash": "a6c1b4108ebac551e056116e27be98db3466837eeeab32bce45a5565815284ee"
+        },
+        "tests::security.test::ogp_image_proxy_urls_must_carry_a_valid_hmac_signature": {
+          "file": "tests/security.test.ts",
+          "body_hash": "fe83b2795a1b4c2d4cfae94274297126b32965f767ccedfd38d642cadae7b7f8"
+        }
+      }
+    },
+    "operation.og_proxy::sign_image_proxy_path": {
+      "signatures": {
+        "src::lib::og-image-proxy::ogImageProxyPath": {
+          "file": "src/lib/og-image-proxy.ts",
+          "signature_hash": "f13b0965e5664088a17278cf202cd0f49c7613cbe1170735ade100802a0795c8"
+        },
+        "src::lib::og-image-secret::getOgImageProxySecret": {
+          "file": "src/lib/og-image-secret.ts",
+          "signature_hash": "e05a1d18ce556d74825954d873d45a4f5c8fe2bdae214835eca3915477d1d7a9"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::ogp_image_proxy_urls_must_carry_a_valid_hmac_signature": {
+          "file": "tests/security.test.ts",
+          "body_hash": "fe83b2795a1b4c2d4cfae94274297126b32965f767ccedfd38d642cadae7b7f8"
+        },
+        "tests::security.test::only_annict_s_own_hosts_are_served_directly": {
+          "file": "tests/security.test.ts",
+          "body_hash": "319b5643680687036eea9695ad7abc1ffe28faa490ac12dc80a05dad1dcdf881"
+        }
+      }
+    },
+    "operation.supabase_client::create_server_client": {
+      "signatures": {
+        "src::lib::supabase::server::createSupabaseServerClient": {
+          "file": "src/lib/supabase/server.ts",
+          "signature_hash": "f0defa82d2623f2abadcefbb8adcf7eb736b3dfca46b04fe2add7a35a3d7b1b9"
+        }
+      }
+    },
+    "operation.supabase_client::session_proxy": {
+      "signatures": {
+        "src::proxy::config": {
+          "file": "src/proxy.ts",
+          "signature_hash": "1180be40652ebcf87e0cd169d918459d0f1261fa734721a9b4e3da0d3413f004"
+        },
+        "src::proxy::proxy": {
+          "file": "src/proxy.ts",
+          "signature_hash": "a63d30666aaf251a9e22fa6189bff2227b38c306e7b8c7cecb33aaa900e41284"
+        }
+      }
+    },
+    "operation.voting::create_vote": {
+      "signatures": {
+        "src::lib::vote-create-action::createVoteAction": {
+          "file": "src/lib/vote-create-action.ts",
+          "signature_hash": "83a5617e526753f49a37e3bc096757deb7883e8ff9cb835a3786b8c2da518633"
+        },
+        "src::lib::vote-input::createVoteInputSchema": {
+          "file": "src/lib/vote-input.ts",
+          "signature_hash": "b5fb3ab5127a410ea46d49c347e6b492ebea055e62fcaba0b40019bdaee99741"
+        }
+      },
+      "verifier_files": {
+        "tests/database-security.test.ts": {
+          "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::vote_input_bounds_payloads_and_rejects_duplicate_anime_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "985f363db276c9bf64c59da94379572d684efe03e5efa45ec9c5800109148dec"
+        }
+      }
+    },
+    "operation.voting::delete_vote": {
+      "signatures": {
+        "src::lib::vote-delete-action::handleDeleteVote": {
+          "file": "src/lib/vote-delete-action.ts",
+          "signature_hash": "b9fc52bea0c84690e3c4d9b672e2c2b81d6d67f115ca732cc5acc88207c638a8"
+        },
+        "src::lib::vote-input::voteGroupIdSchema": {
+          "file": "src/lib/vote-input.ts",
+          "signature_hash": "d1f55e801c671d89906b76af14352517e144e9acdbf8b6fa6d9189af938c7b73"
+        }
+      },
+      "verifier_files": {
+        "tests/database-security.test.ts": {
+          "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::vote_deletion_only_accepts_uuid_group_ids": {
+          "file": "tests/security.test.ts",
+          "body_hash": "745e59cfb62ce9dd98454e0a029f39093f0679da145edc1a5db761d4f79522bf"
+        }
+      }
+    }
+  }
+}
