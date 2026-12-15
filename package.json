@@ -16,7 +16,7 @@
     "audit": "pnpm audit --audit-level moderate"
   },
   "dependencies": {
-    "@iconify/react": "^5.2.1",
+    "@iconify/react": "^6.0.5",
     "@radix-ui/react-aspect-ratio": "^1.2.0",
     "@radix-ui/react-dialog": "^1.3.1",
     "@radix-ui/react-label": "^2.1.17",
