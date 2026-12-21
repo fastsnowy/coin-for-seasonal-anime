@@ -40,6 +40,7 @@ export function UserMenuClient({
             <DropdownMenuLabel className="font-normal">
               <div className="flex items-center gap-2">
                 {avatarUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- 外部アバター画像を Vercel Image Optimization を介さず直接表示するため
                   <img
                     src={avatarUrl}
                     alt={displayName ?? "ユーザー"}
@@ -78,14 +79,16 @@ export function UserMenuClient({
           </Link>
         </DropdownMenuItem>
 
-        {isAnonymous || !isLoggedIn ? (
+        {!isLoggedIn || isAnonymous ? (
           <>
-            <DropdownMenuItem asChild>
-              <Link href="/link" className="cursor-pointer">
-                <Link2 className="mr-2 h-4 w-4" />
-                Annictアカウント連携
-              </Link>
-            </DropdownMenuItem>
+            {isLoggedIn && isAnonymous && (
+              <DropdownMenuItem asChild>
+                <Link href="/link" className="cursor-pointer">
+                  <Link2 className="mr-2 h-4 w-4" />
+                  Annictアカウント連携
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link href="/login" className="cursor-pointer">
                 <LogIn className="mr-2 h-4 w-4" />

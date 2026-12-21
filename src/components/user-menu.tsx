@@ -1,11 +1,8 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getOptionalServerUser } from "@/lib/supabase/server";
 import { UserMenuClient } from "./user-menu-client";
 
 export async function UserMenu() {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getOptionalServerUser();
 
   const displayName =
     (user?.user_metadata?.name as string) ??

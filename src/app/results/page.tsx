@@ -2,7 +2,7 @@ import { ResultsClient } from "@/components/results-client";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { DB_VIEWS } from "@/config/database";
 import { getAnimeByIds } from "@/lib/anime-data";
-import { createSupabaseServerClient } from "@/lib/supabaseClient";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import { siteDescription, siteName } from "@/config/constant";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | undefined }>;
 }): Promise<Metadata> {
   const { id = "" } = await searchParams;
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
 
   const { data } = await supabase
     .from(DB_VIEWS.PUBLIC_COINS)
@@ -107,7 +107,7 @@ export default async function Page({
   searchParams: Promise<{ [key: string]: string | undefined }>;
 }) {
   const { id } = await searchParams;
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
 
   if (!id) {
     return (
