@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { GET_ANIME_DETAILS, GET_ANIME_DETAILS_BY_IDS } from "@/gql";
+import { createTtlCache } from "./anime-cache";
 import { type Anime, PLACEHOLDER_IMAGE, toAnimeList } from "./annict-works";
 import { fetchOgImageUrl, fetchPublic, readBodyWithLimit } from "./og-image";
 import { isAnnictImageUrl, resolveExternalImageUrls, toImageSourceUrl, toRasterDataUri } from "./og-image-proxy";
@@ -11,6 +12,12 @@ export type { Anime } from "./annict-works";
 
 const ANNICT_GRAPHQL_URL = "https://api.annict.com/graphql";
 const ANNICT_TIMEOUT_MS = 10_000;
+const ANNICT_MEM_CACHE_TTL_MS = 60 * 60 * 1_000;
+
+const annictWorksCache = createTtlCache<Anime[]>({
+  maxEntries: 100,
+  ttlMs: ANNICT_MEM_CACHE_TTL_MS,
+});
 
 async function fetchAnnictWorks(body: { query: string }): Promise<Anime[]> {
   const token = process.env.ANNICT_TOKEN;
@@ -18,25 +25,29 @@ async function fetchAnnictWorks(body: { query: string }): Promise<Anime[]> {
     throw new Error("ANNICT_TOKEN is not configured");
   }
 
-  const res = await fetch(ANNICT_GRAPHQL_URL, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-    // トークン付きリクエストが別ホストへ転送されないようにする
-    redirect: "error",
-    signal: AbortSignal.timeout(ANNICT_TIMEOUT_MS),
-  });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch Annict data: ${res.status}`);
-  }
+  const normalizedWorks = await annictWorksCache.getOrLoad(body.query, async () => {
+    const res = await fetch(ANNICT_GRAPHQL_URL, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
+      // トークン付きリクエストが別ホストへ転送されないようにする
+      redirect: "error",
+      signal: AbortSignal.timeout(ANNICT_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch Annict data: ${res.status}`);
+    }
 
-  const json = (await res.json()) as {
-    data?: { searchWorks?: { nodes?: unknown } };
-  };
-  return withOfficialSiteImages(toAnimeList(json.data?.searchWorks?.nodes));
+    const json = (await res.json()) as {
+      data?: { searchWorks?: { nodes?: unknown } };
+    };
+    return toAnimeList(json.data?.searchWorks?.nodes);
+  });
+
+  return withOfficialSiteImages(normalizedWorks);
 }
 
 const OGP_FETCH_CONCURRENCY = 8;
@@ -48,6 +59,13 @@ const getCachedOgImageUrl = unstable_cache(
   ["og-image-url"],
   { revalidate: OGP_CACHE_SECONDS },
 );
+
+// Data Cache (unstable_cache) への往復自体も Vercel Fast Origin Transfer に計上されるため、
+// ウォームインスタンス内ではインメモリ TTL キャッシュから即座に返す。
+const ogImageMemoryCache = createTtlCache<string | null>({
+  maxEntries: 500,
+  ttlMs: OGP_CACHE_SECONDS * 1_000,
+});
 
 function withExternalImageFallback(anime: Anime, imageUrl: string, secret: string): Anime {
   return { ...anime, ...resolveExternalImageUrls(imageUrl, secret) };
@@ -75,7 +93,10 @@ async function withOfficialSiteImages(animes: Anime[]): Promise<Anime[]> {
     while (cursor < targets.length) {
       const index = targets[cursor++];
       // 一時的な失敗 (throw) はキャッシュされず、この作品はプレースホルダのままにする
-      const image = await getCachedOgImageUrl(result[index].officialSiteUrl as string).catch(() => null);
+      const siteUrl = result[index].officialSiteUrl as string;
+      const image = await ogImageMemoryCache
+        .getOrLoad(siteUrl, () => getCachedOgImageUrl(siteUrl))
+        .catch(() => null);
       if (image) result[index] = withExternalImageFallback(result[index], image, secret);
     }
   };

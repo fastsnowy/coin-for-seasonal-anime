@@ -26,9 +26,9 @@ create_server_client = ael.Operation(ref.component("supabase_client"), "create_s
 
 session_proxy = ael.Operation(ref.component("supabase_client"), "session_proxy") {
     title = "Refresh existing Supabase session"
-    statement = "Short-circuits requests without sb-*-auth-token cookies and refreshes existing sessions on page routes."
+    statement = "Short-circuits requests without sb-*-auth-token cookies and refreshes existing sessions exclusively on authenticated SSR page routes."
     effects = ["io"]
-    post = ["Skips /api/, /auth/callback, /auth/confirm, robots.txt, sitemap.xml, icons, and static assets, and never creates anonymous users on browse."]
+    post = ["Restricts matcher to /my-votes, /mypage, /login, and /link so public/ISR pages, /api/, and /auth/ callbacks bypass proxy compute and never create anonymous users on browse."]
     preserves = [ref.invariant("proxy_skips_api_and_auth_routes")]
 }
 
@@ -42,8 +42,8 @@ proxy_skips_api_and_auth_routes = ael.Invariant("proxy_skips_api_and_auth_routes
 
 proxy_excludes_api_and_auth_routes = ael.Decision("proxy_excludes_api_and_auth_routes") {
     title = "Exclude API/auth paths from proxy"
-    statement = "Next.js proxy matcher skips API, metadata, and auth callback routes instead of signing in anonymously globally."
-    rationale = "Supabase GoTrue calling /api/annict-userinfo triggers an anonymous user creation on every OAuth login if not excluded."
+    statement = "Next.js proxy matcher allowlists only authenticated SSR page routes (/my-votes, /mypage, /login, /link), excluding public/ISR pages, API, metadata, and auth callback routes."
+    rationale = "Supabase GoTrue calling /api/annict-userinfo triggers an anonymous user creation on every OAuth login if not excluded, and running proxy on public/ISR pages triggers unnecessary Vercel compute and Fast Origin Transfer."
     rejected_alternatives = {
         "global_matcher": "Causes every GoTrue /api/annict-userinfo callback to provision an orphan anonymous user.",
     }
@@ -62,8 +62,18 @@ impl.Bind(ref.component("supabase_client").operation("create_server_client")) {
 impl.Bind(ref.component("supabase_client").operation("session_proxy")) {
     code = [
         impl.symbol("proxy", file="src/proxy.ts", purpose="Refreshes existing Supabase session when auth cookie is present"),
-        impl.symbol("config", file="src/proxy.ts", purpose="Matcher excluding api/, robots.txt, sitemap.xml, auth callbacks, and static assets"),
+        impl.symbol("config", file="src/proxy.ts", purpose="Allowlist matcher restricting session refresh to /my-votes, /mypage, /login, and /link"),
         impl.symbol("hasSupabaseAuthCookie", file="src/lib/supabase/cookies.ts", purpose="Detects sb-*-auth-token session cookies while ignoring PKCE verifiers"),
+        impl.symbol("hasSupabaseAuthCookieInHeader", file="src/lib/supabase/cookies.ts", purpose="Detects sb-*-auth-token cookies in browser document.cookie strings"),
+    ]
+    verified_by = [
+        impl.file("tests/origin-transfer-cache.test.ts", purpose="Verifies proxy allowlist matcher and document.cookie auth token detection"),
+    ]
+}
+
+impl.Bind(ref.invariant("proxy_skips_api_and_auth_routes")) {
+    verified_by = [
+        impl.file("tests/origin-transfer-cache.test.ts", purpose="Verifies /api/*, /auth/callback, /auth/confirm, and public routes are excluded from proxy matcher"),
     ]
 }
 
@@ -120,7 +130,7 @@ fetch_seasonal_anime = ael.Operation(ref.component("annict_catalog"), "fetch_sea
     pre = ["ANNICT_TOKEN environment variable is configured."]
     post = [
         "Non-Annict https:// images attach a signed /api/og-image fallback while http:// images rewrite directly to signed proxy URLs.",
-        "Definitive OGP lookups are cached 24h; transient errors stay uncached and fall back to PLACEHOLDER_IMAGE.",
+        "Normalized Annict works (1h) and definitive OGP lookups (24h, backed by Data Cache) are cached in bounded memory; transient errors stay uncached and fall back to PLACEHOLDER_IMAGE.",
     ]
     satisfies = [ref.requirement("seasonal_coin_voting")]
     preserves = [ref.invariant("transient_ogp_errors_not_cached")]
@@ -170,9 +180,11 @@ impl.Bind(ref.component("annict_catalog").operation("fetch_seasonal_anime")) {
         impl.symbol("getAnimeByYearAndSeason", file="src/lib/anime-data.ts"),
         impl.symbol("getAnimeByIds", file="src/lib/anime-data.ts"),
         impl.symbol("withOfficialSiteImages", file="src/lib/anime-data.ts"),
+        impl.symbol("createTtlCache", file="src/lib/anime-cache.ts"),
     ]
     verified_by = [
         impl.symbol("ogp_fetch_failures_are_classified_so_only_definitive_results_get_cached", file="tests/security.test.ts"),
+        impl.file("tests/origin-transfer-cache.test.ts", purpose="Verifies bounded TTL cache, in-flight deduplication, and non-caching of transient errors"),
     ]
 }
 

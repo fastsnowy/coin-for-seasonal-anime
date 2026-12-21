@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getOptionalServerUser } from "@/lib/supabase/server";
 import { siteName } from "@/config/constant";
 import { SiteHeader } from "@/components/site-header";
 import { Breadcrumb } from "@/components/breadcrumb";
@@ -19,10 +19,7 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ [key: string]: string | undefined }>;
 }) {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getOptionalServerUser();
   const params = await searchParams;
   const nextPath = sanitizeNextPath(params.next);
 

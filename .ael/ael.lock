@@ -55,6 +55,13 @@
         }
       }
     },
+    "invariant.proxy_skips_api_and_auth_routes": {
+      "verifier_files": {
+        "tests/origin-transfer-cache.test.ts": {
+          "content_hash": "cc9eab185da20f2753fa5ed1bcf80e55e8284d8ef691b84bf368727628687809"
+        }
+      }
+    },
     "invariant.raster_image_only_and_bounded": {
       "verifier_symbols": {
         "tests::security.test::ogp_image_proxy_only_serves_small_raster_images": {
@@ -150,7 +157,7 @@
       "signatures": {
         "next.config::nextConfig": {
           "file": "next.config.ts",
-          "signature_hash": "00d547979e8c9623c80f1f3255980285867a2df7045dc61e5c99e76b6a65e6d6"
+          "signature_hash": "b11a10f630021ba6d277c61fecc8ffa08453143bc6b1dab0b9df8bb7299b85f8"
         }
       }
     },
@@ -224,6 +231,10 @@
     },
     "operation.annict_catalog::fetch_seasonal_anime": {
       "signatures": {
+        "src::lib::anime-cache::createTtlCache": {
+          "file": "src/lib/anime-cache.ts",
+          "signature_hash": "268145009ff25f4d26556a1c43b56d9fd2b4d483746785d06875e601437540ad"
+        },
         "src::lib::anime-data::getAnimeByIds": {
           "file": "src/lib/anime-data.ts",
           "signature_hash": "794fa6995f19beb29f0f15ac9d77a3db23957879dc855099c2a470b73e7449e2"
@@ -235,6 +246,11 @@
         "src::lib::anime-data::withOfficialSiteImages": {
           "file": "src/lib/anime-data.ts",
           "signature_hash": "845b8099da92b74c61d2f5a85c5750e91f6ac821a83e8b4066303881db5ac0c5"
+        }
+      },
+      "verifier_files": {
+        "tests/origin-transfer-cache.test.ts": {
+          "content_hash": "cc9eab185da20f2753fa5ed1bcf80e55e8284d8ef691b84bf368727628687809"
         }
       },
       "verifier_symbols": {
@@ -434,13 +450,22 @@
           "file": "src/lib/supabase/cookies.ts",
           "signature_hash": "b6b6a8e8e1c876ce8cfd5d124cf58358e77431f6d898e93f4c7ef5b570a05538"
         },
+        "src::lib::supabase::cookies::hasSupabaseAuthCookieInHeader": {
+          "file": "src/lib/supabase/cookies.ts",
+          "signature_hash": "b554d0ba33430259798fc595512d424053f19d8d5db1303edba6d6060a0267be"
+        },
         "src::proxy::config": {
           "file": "src/proxy.ts",
-          "signature_hash": "c31c9f9ce47d34ee0e1297288dd69ae984bd3e81b4bbc90ccccfb0a3fa323eaa"
+          "signature_hash": "0b3f02277c1d49b347f8125cc530296f52cd6a46fa8f550a32f232366599539f"
         },
         "src::proxy::proxy": {
           "file": "src/proxy.ts",
           "signature_hash": "a63d30666aaf251a9e22fa6189bff2227b38c306e7b8c7cecb33aaa900e41284"
+        }
+      },
+      "verifier_files": {
+        "tests/origin-transfer-cache.test.ts": {
+          "content_hash": "cc9eab185da20f2753fa5ed1bcf80e55e8284d8ef691b84bf368727628687809"
         }
       }
     },

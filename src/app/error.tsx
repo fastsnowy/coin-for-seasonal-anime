@@ -48,7 +48,7 @@ export default function ErrorPage({
             <Link href="/">ホームへ戻る</Link>
           </Button>
           <Button asChild variant="ghost">
-            <Link href="/my-votes">投票履歴</Link>
+            <Link href="/my-votes" prefetch={false}>投票履歴</Link>
           </Button>
         </div>
       </div>

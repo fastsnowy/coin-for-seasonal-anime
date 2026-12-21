@@ -14,7 +14,10 @@ import { VoteSummaryStrip } from "@/components/vote-summary-strip";
 import { siteName } from "@/config/constant";
 import { DB_TABLES } from "@/config/database";
 import { getAnimeMapByIds } from "@/lib/anime-data";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  getOptionalServerUser,
+} from "@/lib/supabase/server";
 import { ArrowRight, ChevronRight, Coins, UserCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,14 +30,13 @@ export const metadata: Metadata = {
 const RECENT_VOTE_COUNT = 5;
 
 export default async function MyPage() {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getOptionalServerUser();
 
   if (!user || user.is_anonymous) {
     redirect("/login?next=/mypage");
   }
+
+  const supabase = await createSupabaseServerClient();
 
   const displayName = getUserDisplayName(user);
   const annictUsername = getAnnictUsername(user);

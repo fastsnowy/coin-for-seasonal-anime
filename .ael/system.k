@@ -46,10 +46,10 @@ config = ael.Component("config") {
 impl.Bind(ref.component("config")) {
     owns = [
         impl.glob("src/config/**", "Deployment constants and environment-selected table and view names"),
-        impl.glob("next.config.ts", "HTTP security headers and Next.js runtime configuration"),
+        impl.glob("next.config.ts", "HTTP security headers, legacy result URL rewrites, and Next.js runtime configuration"),
     ]
     code = [
-        impl.symbol("nextConfig", file="next.config.ts", purpose="Enforces X-Frame-Options DENY, nosniff, Referrer-Policy, and frame-ancestors 'none' CSP"),
+        impl.symbol("nextConfig", file="next.config.ts", purpose="Enforces security headers and rewrites legacy /results?id=<uuid> links to ISR /results/:id"),
     ]
 }
 
@@ -169,6 +169,7 @@ annict_catalog = ael.Component("annict_catalog") {
 impl.Bind(ref.component("annict_catalog")) {
     owns = [
         impl.glob("src/lib/anime-data.ts", "Server-only Annict GraphQL client and OGP thumbnail enrichment"),
+        impl.glob("src/lib/anime-cache.ts", "Bounded in-memory TTL cache with in-flight deduplication"),
     ]
 }
 
@@ -341,7 +342,7 @@ feature_ui = ael.Component("feature_ui") {
             purpose = "Displays siteName in SiteHeader."
         },
         ael.Use(ref.component("supabase_client")) {
-            purpose = "Reads current user metadata in the UserMenu Server Component."
+            purpose = "Reads current user metadata in the client UserMenu only when an auth cookie exists."
         },
     ]
     forbids = [
@@ -356,7 +357,7 @@ feature_ui = ael.Component("feature_ui") {
 
 impl.Bind(ref.component("feature_ui")) {
     owns = [
-        impl.glob("src/components/*.tsx", "Feature UI and server-assisted menu components"),
+        impl.glob("src/components/*.tsx", "Feature UI and client-hydrated menu components"),
     ]
 }
 
@@ -384,6 +385,9 @@ pages = ael.Component("pages") {
         },
         ael.Use(ref.component("auth_web")) {
             purpose = "Sanitizes next redirect paths and maps OAuth error codes on login and link pages."
+        },
+        ael.Use(ref.component("voting")) {
+            purpose = "Validates UUID vote group IDs on shared result pages and OG routes."
         },
     ]
     forbids = [

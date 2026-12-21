@@ -8,6 +8,8 @@ import { getJSTDate } from "@/lib/date-utils";
 import { ArrowRight, Coins, Github, Info, Share2 } from "lucide-react";
 import Link from "next/link";
 
+export const revalidate = 3600;
+
 export default function Home() {
   const current = getCurrentSeason();
   const next = getNextSeason();
