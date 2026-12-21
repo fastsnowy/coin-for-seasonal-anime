@@ -30,6 +30,22 @@ export function ogImageProxyPath(imageUrl: string, secret: string): string {
   return `/api/og-image?u=${encodeURIComponent(imageUrl)}&sig=${signImageUrl(imageUrl, secret)}`;
 }
 
+/**
+ * Annict 以外の外部画像URLについて、表示用URLとフォールバック用プロキシURLを決定する。
+ * - https:// はまず直接読み込み、CORP 等で失敗したときのみプロキシへフォールバックする
+ * - http:// は混在コンテンツ回避のため最初からプロキシ経由にする
+ */
+export function resolveExternalImageUrls(
+  imageUrl: string,
+  secret: string,
+): { image: string; imageFallback?: string } {
+  const proxyUrl = ogImageProxyPath(imageUrl, secret);
+  if (imageUrl.startsWith("https://")) {
+    return { image: imageUrl, imageFallback: proxyUrl };
+  }
+  return { image: proxyUrl, imageFallback: undefined };
+}
+
 const PROXY_PATH_PREFIX = "/api/og-image?";
 
 /** 作品画像の取得元URL。プロキシのパスは署名済みの元URLに戻し、プレースホルダ (相対パス) は画像なしとする */

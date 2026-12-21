@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { GET_ANIME_DETAILS, GET_ANIME_DETAILS_BY_IDS } from "@/gql";
 import { type Anime, PLACEHOLDER_IMAGE, toAnimeList } from "./annict-works";
 import { fetchOgImageUrl, fetchPublic, readBodyWithLimit } from "./og-image";
-import { isAnnictImageUrl, ogImageProxyPath, toImageSourceUrl, toRasterDataUri } from "./og-image-proxy";
+import { isAnnictImageUrl, resolveExternalImageUrls, toImageSourceUrl, toRasterDataUri } from "./og-image-proxy";
 import { getOgImageProxySecret } from "./og-image-secret";
 
 export type { Anime } from "./annict-works";
@@ -50,12 +50,7 @@ const getCachedOgImageUrl = unstable_cache(
 );
 
 function withExternalImageFallback(anime: Anime, imageUrl: string, secret: string): Anime {
-  const proxyUrl = ogImageProxyPath(imageUrl, secret);
-  if (imageUrl.startsWith("https://")) {
-    return { ...anime, image: imageUrl, imageFallback: proxyUrl };
-  }
-  // http:// は混在コンテンツとしてブラウザにブロックされるため、最初からプロキシ経由にする
-  return { ...anime, image: proxyUrl, imageFallback: undefined };
+  return { ...anime, ...resolveExternalImageUrls(imageUrl, secret) };
 }
 
 /**
