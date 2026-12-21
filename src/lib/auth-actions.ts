@@ -29,6 +29,17 @@ export async function loginWithAnnict(nextPath?: string) {
 
 export async function linkAnnict() {
   const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return loginWithAnnict();
+  }
+  if (!user.is_anonymous) {
+    redirect("/");
+  }
+
   const baseUrl = getSiteOrigin();
 
   const { data, error } = await supabase.auth.linkIdentity({
@@ -39,7 +50,8 @@ export async function linkAnnict() {
   });
 
   if (error || !data.url) {
-    return { error: error?.message ?? "アカウント連携に失敗しました" };
+    console.error("linkAnnict: linkIdentity failed", error);
+    return { error: "アカウント連携に失敗しました" };
   }
 
   redirect(data.url);

@@ -5,6 +5,8 @@ export type Anime = {
   id: number;
   title: string;
   image: string;
+  /** 外部画像の直接読み込みが失敗したときに使う同一オリジンプロキシのURL */
+  imageFallback?: string;
   watchersCount: number;
   officialSiteUrl?: string;
   media: "TV" | "OVA" | "MOVIE" | "WEB";

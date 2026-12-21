@@ -24,11 +24,15 @@ export default async function LinkPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (user && !user.is_anonymous) {
-    redirect("/");
+  const { error } = await searchParams;
+
+  if (!user) {
+    redirect(error ? `/login?error=${encodeURIComponent(error)}` : "/login");
   }
 
-  const { error } = await searchParams;
+  if (!user.is_anonymous) {
+    redirect("/");
+  }
 
   return (
     <main className="min-h-dvh bg-background">

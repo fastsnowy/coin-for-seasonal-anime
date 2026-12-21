@@ -82,10 +82,10 @@ serve_proxied_image = ael.Operation(ref.component("og_proxy"), "serve_proxied_im
         "Target URL passes toSafeHttpUrl and public host/IP SSRF checks per redirect hop.",
     ]
     post = [
-        "Responds 200 only for allowed raster Content-Type and body <= 5 MiB with X-Content-Type-Options: nosniff.",
+        "Responds 200 only for allowed raster Content-Type and body <= 2 MiB with X-Content-Type-Options: nosniff.",
     ]
     errors = {
-        "404": "Returned on missing/invalid signature, unsafe URL, private target, disallowed MIME (including SVG), or size > 5 MiB.",
+        "404": "Returned on missing/invalid signature, unsafe URL, private target, disallowed MIME (including SVG), or size > 2 MiB.",
     }
     preserves = [
         ref.invariant("signed_image_proxy_only"),
@@ -143,17 +143,17 @@ signed_image_proxy_only = ael.Invariant("signed_image_proxy_only") {
 
 raster_image_only_and_bounded = ael.Invariant("raster_image_only_and_bounded") {
     title = "Raster-only bounded image responses"
-    statement = "The image proxy accepts only JPEG, PNG, WebP, GIF, and AVIF payloads up to 5 MiB, rejecting SVG and HTML."
+    statement = "The image proxy accepts only JPEG, PNG, WebP, GIF, and AVIF payloads up to 2 MiB, rejecting SVG and HTML."
     category = "security"
     scope = [ref.component("og_proxy")]
     bounds = [
         ael.Bound {
             measure = ref.measure("og_proxy_max_image_bytes")
             op = "<="
-            limit = 5242880
+            limit = 2097152
         },
     ]
-    rationale = "SVG can execute scripts in-origin and unbounded streams risk memory exhaustion."
+    rationale = "SVG can execute scripts in-origin and unbounded streams risk memory exhaustion and high origin transfer."
 }
 
 transient_ogp_errors_not_cached = ael.Invariant("transient_ogp_errors_not_cached") {
@@ -184,9 +184,9 @@ pin_dns_at_connect_and_reject_mixed_records = ael.Decision("pin_dns_at_connect_a
 }
 
 exclude_svg_and_sign_proxy_urls = ael.Decision("exclude_svg_and_sign_proxy_urls") {
-    title = "HMAC-sign non-Annict raster proxy"
-    statement = "External non-Annict images are served through HMAC-signed /api/og-image URLs restricted to five raster MIME types."
-    rationale = "Official sites send CORP: same-origin or plain HTTP that browsers block; signing prevents open proxying while excluding SVG prevents XSS."
+    title = "HMAC-sign non-Annict raster proxy fallback"
+    statement = "External non-Annict https:// images try direct browser load first and fall back to HMAC-signed /api/og-image URLs (http:// uses proxy directly) restricted to five raster MIME types."
+    rationale = "Direct https:// avoids origin transfer when permitted, while signed /api/og-image handles CORP: same-origin or HTTP mixed-content without open proxying or SVG XSS."
     rejected_alternatives = {
         "direct_third_party_img_urls": "Blocked by browser CORP: same-origin headers and mixed-content restrictions.",
         "unsigned_url_proxy": "Turns /api/og-image into an open relay for arbitrary external URLs.",
@@ -232,7 +232,7 @@ impl.Bind(ref.component("og_proxy").operation("fetch_og_image_url")) {
 
 impl.Bind(ref.component("og_proxy").operation("serve_proxied_image")) {
     code = [
-        impl.symbol("GET", file="src/app/api/og-image/route.ts", purpose="Signed image proxy route enforcing raster MIME and 5 MiB cap"),
+        impl.symbol("GET", file="src/app/api/og-image/route.ts", purpose="Signed image proxy route enforcing raster MIME and 2 MiB cap"),
     ]
     verified_by = [
         impl.symbol("ogp_image_proxy_only_serves_small_raster_images", file="tests/security.test.ts"),

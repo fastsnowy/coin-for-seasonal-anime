@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { toSafeHttpUrl } from "./safe-url";
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 // SVG はスクリプトを含められるため許可しない
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -28,6 +28,22 @@ export function verifyImageSignature(imageUrl: string, sig: string | null, secre
 /** プロキシ経由の同一オリジン画像URL (Annict 以外のホストの画像は混在コンテンツ回避にも使う) (外部サイトの CORP: same-origin を回避するため) */
 export function ogImageProxyPath(imageUrl: string, secret: string): string {
   return `/api/og-image?u=${encodeURIComponent(imageUrl)}&sig=${signImageUrl(imageUrl, secret)}`;
+}
+
+/**
+ * Annict 以外の外部画像URLについて、表示用URLとフォールバック用プロキシURLを決定する。
+ * - https:// はまず直接読み込み、CORP 等で失敗したときのみプロキシへフォールバックする
+ * - http:// は混在コンテンツ回避のため最初からプロキシ経由にする
+ */
+export function resolveExternalImageUrls(
+  imageUrl: string,
+  secret: string,
+): { image: string; imageFallback?: string } {
+  const proxyUrl = ogImageProxyPath(imageUrl, secret);
+  if (imageUrl.startsWith("https://")) {
+    return { image: imageUrl, imageFallback: proxyUrl };
+  }
+  return { image: proxyUrl, imageFallback: undefined };
 }
 
 const PROXY_PATH_PREFIX = "/api/og-image?";

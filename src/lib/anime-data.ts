@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { GET_ANIME_DETAILS, GET_ANIME_DETAILS_BY_IDS } from "@/gql";
 import { type Anime, PLACEHOLDER_IMAGE, toAnimeList } from "./annict-works";
 import { fetchOgImageUrl, fetchPublic, readBodyWithLimit } from "./og-image";
-import { isAnnictImageUrl, ogImageProxyPath, toImageSourceUrl, toRasterDataUri } from "./og-image-proxy";
+import { isAnnictImageUrl, resolveExternalImageUrls, toImageSourceUrl, toRasterDataUri } from "./og-image-proxy";
 import { getOgImageProxySecret } from "./og-image-secret";
 
 export type { Anime } from "./annict-works";
@@ -49,17 +49,22 @@ const getCachedOgImageUrl = unstable_cache(
   { revalidate: OGP_CACHE_SECONDS },
 );
 
+function withExternalImageFallback(anime: Anime, imageUrl: string, secret: string): Anime {
+  return { ...anime, ...resolveExternalImageUrls(imageUrl, secret) };
+}
+
 /**
  * 画像URLを整える。
  * - Annict に画像が無い作品は公式サイトの OGP 画像で補完する
- * - Annict 以外のホストの画像 (公式サイトの OGP 等) は、CORP: same-origin や http による
- *   ブラウザ側のブロックを避けるため、署名付きの同一オリジンプロキシ経由にする
+ * - Annict 以外の https:// 画像はまず直接表示し、CORP 等で失敗したときだけ
+ *   署名付きの同一オリジンプロキシ (imageFallback) へ切り替える
+ * - http:// 画像は混在コンテンツ回避のため最初からプロキシ経由にする
  */
 async function withOfficialSiteImages(animes: Anime[]): Promise<Anime[]> {
   const secret = getOgImageProxySecret();
   const result = animes.map((anime) =>
     anime.image !== PLACEHOLDER_IMAGE && !isAnnictImageUrl(anime.image)
-      ? { ...anime, image: ogImageProxyPath(anime.image, secret) }
+      ? withExternalImageFallback(anime, anime.image, secret)
       : anime,
   );
   const targets = result.flatMap((anime, index) =>
@@ -71,7 +76,7 @@ async function withOfficialSiteImages(animes: Anime[]): Promise<Anime[]> {
       const index = targets[cursor++];
       // 一時的な失敗 (throw) はキャッシュされず、この作品はプレースホルダのままにする
       const image = await getCachedOgImageUrl(result[index].officialSiteUrl as string).catch(() => null);
-      if (image) result[index] = { ...result[index], image: ogImageProxyPath(image, secret) };
+      if (image) result[index] = withExternalImageFallback(result[index], image, secret);
     }
   };
   await Promise.all(Array.from({ length: Math.min(OGP_FETCH_CONCURRENCY, targets.length) }, worker));

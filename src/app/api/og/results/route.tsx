@@ -2,20 +2,20 @@ import { DB_VIEWS } from "@/config/database";
 import { getAnimeByIds } from "@/lib/anime-data";
 import { renderResultImage } from "./image";
 import { toSeasonLabel } from "@/lib/seasons";
-import { createSupabaseServerClient } from "@/lib/supabaseClient";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { voteGroupIdSchema } from "@/lib/vote-input";
 import { summarizeVotes } from "./summary";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
-const CACHE_CONTROL = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+const CACHE_CONTROL = "public, max-age=3600, s-maxage=2592000, stale-while-revalidate=604800";
 
 export async function GET(request: Request) {
   const id = voteGroupIdSchema.safeParse(new URL(request.url).searchParams.get("id"));
   if (!id.success) return new Response(null, { status: 404 });
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   const { data: votes } = await supabase
     .from(DB_VIEWS.PUBLIC_COINS)
     .select("annict_id, coin_value, season")

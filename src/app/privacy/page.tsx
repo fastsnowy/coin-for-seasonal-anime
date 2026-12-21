@@ -39,7 +39,7 @@ export default function PrivacyPage() {
             </SubSection>
             <SubSection title="(2) 匿名ユーザーID">
               <p>
-                本サービスに初めてアクセスすると、匿名ユーザーとしてセッションが自動的に作成され、ランダムなユーザーID（技術的な識別子）が発行されます。氏名、メールアドレス、電話番号などを入力していただくことはありません。
+                未ログインの状態で初めて投票を行うと、匿名ユーザーとしてセッションが作成され、ランダムなユーザーID（技術的な識別子）が発行されます。ページを閲覧するだけでは作成されません。氏名、メールアドレス、電話番号などを入力していただくことはありません。
               </p>
             </SubSection>
             <SubSection title="(3) Annict アカウントの情報（ログインした場合のみ）">
@@ -219,7 +219,7 @@ export default function PrivacyPage() {
           </Section>
 
           <p className="text-xs text-muted-foreground mt-10 pt-6 border-t border-border/50">
-            最終更新日: 2026年11月22日
+            最終更新日: 2026年12月21日
           </p>
         </article>
       </div>

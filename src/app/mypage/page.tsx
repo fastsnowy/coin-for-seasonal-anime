@@ -157,7 +157,10 @@ export default async function MyPage() {
                       {anime?.image ? (
                         <Thumbnail
                           src={anime.image}
+                          fallbackSrc={anime.imageFallback}
                           alt={anime.title}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover"
                         />
                       ) : null}
