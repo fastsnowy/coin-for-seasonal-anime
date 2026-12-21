@@ -15,17 +15,20 @@ vercel_env = ael.Config(ref.component("config"), "vercel_env") {
 # --- supabase_client ---
 
 create_server_client = ael.Operation(ref.component("supabase_client"), "create_server_client") {
-    title = "Create server Supabase client"
-    statement = "Instantiates cookie-scoped Supabase SSR client using NEXT_PUBLIC_SUPABASE_URL and anon key."
+    title = "Create server Supabase clients"
+    statement = "Instantiates cookie-scoped SSR and cookie-free public Supabase clients using NEXT_PUBLIC_SUPABASE_URL and anon key."
     effects = ["io"]
-    post = ["Swallows cookie write errors when invoked inside read-only Server Components."]
+    post = [
+        "Swallows cookie write errors when invoked inside read-only Server Components.",
+        "Skips SSR client creation when no sb-*-auth-token cookie is present for optional user lookups.",
+    ]
 }
 
 session_proxy = ael.Operation(ref.component("supabase_client"), "session_proxy") {
-    title = "Provision anonymous Supabase session"
-    statement = "Intercepts non-API/auth routes in Next.js proxy and calls signInAnonymously when no user cookie exists."
+    title = "Refresh existing Supabase session"
+    statement = "Short-circuits requests without sb-*-auth-token cookies and refreshes existing sessions on page routes."
     effects = ["io"]
-    post = ["Skips /api/, /auth/callback, /auth/confirm, icons, and static assets to prevent orphan anonymous users."]
+    post = ["Skips /api/, /auth/callback, /auth/confirm, robots.txt, sitemap.xml, icons, and static assets, and never creates anonymous users on browse."]
     preserves = [ref.invariant("proxy_skips_api_and_auth_routes")]
 }
 
@@ -51,13 +54,16 @@ proxy_excludes_api_and_auth_routes = ael.Decision("proxy_excludes_api_and_auth_r
 impl.Bind(ref.component("supabase_client").operation("create_server_client")) {
     code = [
         impl.symbol("createSupabaseServerClient", file="src/lib/supabase/server.ts", purpose="Cookie-scoped Supabase SSR server client"),
+        impl.symbol("createSupabasePublicClient", file="src/lib/supabase/server.ts", purpose="Cookie-free public Supabase client for cacheable views"),
+        impl.symbol("getOptionalServerUser", file="src/lib/supabase/server.ts", purpose="Returns null without Supabase init when auth cookie is absent"),
     ]
 }
 
 impl.Bind(ref.component("supabase_client").operation("session_proxy")) {
     code = [
-        impl.symbol("proxy", file="src/proxy.ts", purpose="Provisions anonymous session on page requests"),
-        impl.symbol("config", file="src/proxy.ts", purpose="Matcher excluding api/, auth/callback, auth/confirm, and static assets"),
+        impl.symbol("proxy", file="src/proxy.ts", purpose="Refreshes existing Supabase session when auth cookie is present"),
+        impl.symbol("config", file="src/proxy.ts", purpose="Matcher excluding api/, robots.txt, sitemap.xml, auth callbacks, and static assets"),
+        impl.symbol("hasSupabaseAuthCookie", file="src/lib/supabase/cookies.ts", purpose="Detects sb-*-auth-token session cookies while ignoring PKCE verifiers"),
     ]
 }
 
@@ -113,7 +119,7 @@ fetch_seasonal_anime = ael.Operation(ref.component("annict_catalog"), "fetch_sea
     effects = ["io"]
     pre = ["ANNICT_TOKEN environment variable is configured."]
     post = [
-        "All non-Annict images are rewritten to signed /api/og-image proxy URLs.",
+        "Non-Annict https:// images attach a signed /api/og-image fallback while http:// images rewrite directly to signed proxy URLs.",
         "Definitive OGP lookups are cached 24h; transient errors stay uncached and fall back to PLACEHOLDER_IMAGE.",
     ]
     satisfies = [ref.requirement("seasonal_coin_voting")]

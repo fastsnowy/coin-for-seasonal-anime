@@ -174,7 +174,7 @@ impl.Bind(ref.component("annict_catalog")) {
 
 supabase_client = ael.Component("supabase_client") {
     title = "Supabase client and session proxy"
-    statement = "Constructs cookie-scoped Supabase clients and provisions anonymous sessions in the Next.js proxy."
+    statement = "Constructs cookie-scoped and public cookie-free Supabase clients and refreshes existing sessions in the Next.js proxy."
     uses = [
         ael.Use(ref.component("config")) {
             purpose = "Reads NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY constants."
@@ -198,7 +198,7 @@ impl.Bind(ref.component("supabase_client")) {
         impl.glob("src/lib/supabase/**", "Browser and server Supabase SSR client factories"),
         impl.glob("src/lib/supabaseClient.ts", "Legacy re-export of the server Supabase client factory"),
         impl.glob("src/lib/schema.ts", "Generated PostgreSQL Database, table, and view types"),
-        impl.glob("src/proxy.ts", "Next.js request proxy provisioning anonymous Supabase sessions"),
+        impl.glob("src/proxy.ts", "Next.js request proxy refreshing existing Supabase sessions"),
     ]
 }
 
@@ -398,6 +398,7 @@ pages = ael.Component("pages") {
 impl.Bind(ref.component("pages")) {
     owns = [
         impl.glob("src/app/*.tsx", "Root layout, home page, error boundaries, and app icons"),
+        impl.glob("src/app/robots.ts", "Robots exclusion metadata route"),
         impl.glob("src/app/seasons/**", "Seasonal anime voting and ranking pages"),
         impl.glob("src/app/results/**", "Shared vote result pages"),
         impl.glob("src/app/my-votes/**", "User vote history page"),
@@ -462,7 +463,7 @@ vote_submission_flow = ael.Flow("vote_submission_flow") {
             action = "Collects non-zero draft coins from Jotai atoms and invokes createVoteAction."
         },
         ael.Step(ref.component("voting").operation("create_vote")) {
-            action = "Validates payload with Zod, checks authenticated/anonymous user, generates UUID and delete_id, and inserts rows."
+            action = "Validates payload with Zod, ensures authenticated or lazily-created anonymous user, generates UUID and delete_id, and inserts rows."
         },
     ]
     satisfies = [ref.requirement("seasonal_coin_voting"), ref.requirement("public_result_sharing")]
@@ -482,7 +483,7 @@ ogp_thumbnail_enrichment_flow = ael.Flow("ogp_thumbnail_enrichment_flow") {
             action = "Fetches official site HTML via SSRF-safe DNS-pinned agent for works lacking Annict images."
         },
         ael.Step(ref.component("og_proxy").operation("sign_image_proxy_path")) {
-            action = "Rewrites non-Annict image URLs to HMAC-signed /api/og-image proxy paths."
+            action = "Attaches HMAC-signed /api/og-image fallback paths for external https:// images and rewrites http:// images directly to proxy paths."
         },
     ]
     preserves = [ref.invariant("ssrf_private_network_isolation"), ref.invariant("transient_ogp_errors_not_cached")]

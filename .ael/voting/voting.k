@@ -44,20 +44,20 @@ security.Bind(ref.component("voting").state("coins_ledger")) {
 
 create_vote = ael.Operation(ref.component("voting"), "create_vote") {
     title = "Create seasonal vote group"
-    statement = "Validates vote input with Zod, requires Supabase user, generates UUID/delete_id, and inserts coin rows."
+    statement = "Validates vote input with Zod, obtains or lazily provisions an anonymous Supabase user, generates UUID/delete_id, and inserts coin rows."
     interface = ref.interface("vote_server_actions")
     writes = [ref.component("voting").state("coins_ledger")]
     effects = ["io"]
     pre = [
         "Input satisfies createVoteInputSchema (valid YYYY-season, 1..500 unique annict_id items, coin_value 1..100).",
-        "Request carries a valid anonymous or authenticated Supabase user session.",
     ]
     post = [
+        "Provisions an anonymous Supabase session via signInAnonymously when the caller has no active user session.",
         "Inserts one row per voted anime sharing a fresh crypto.randomUUID() created_id and CSPRNG delete_id.",
     ]
     errors = {
         "ValidationError": "Throws 'Failed to create vote data' before touching Supabase.",
-        "AuthenticationError": "Throws 'Authentication required' when supabase.auth.getUser() returns null.",
+        "AuthenticationError": "Throws 'Authentication required' when both getUser() and signInAnonymously() fail to yield a user.",
         "InsertError": "Throws 'Failed to insert vote data' without leaking raw database errors.",
     }
     satisfies = [ref.requirement("seasonal_coin_voting"), ref.requirement("public_result_sharing")]

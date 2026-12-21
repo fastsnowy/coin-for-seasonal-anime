@@ -414,17 +414,29 @@
     },
     "operation.supabase_client::create_server_client": {
       "signatures": {
+        "src::lib::supabase::server::createSupabasePublicClient": {
+          "file": "src/lib/supabase/server.ts",
+          "signature_hash": "f01832be9ded0e93bee9c5f31a6ce3ec9cef56588760a32ebbb3cd3b14f724bf"
+        },
         "src::lib::supabase::server::createSupabaseServerClient": {
           "file": "src/lib/supabase/server.ts",
           "signature_hash": "f0defa82d2623f2abadcefbb8adcf7eb736b3dfca46b04fe2add7a35a3d7b1b9"
+        },
+        "src::lib::supabase::server::getOptionalServerUser": {
+          "file": "src/lib/supabase/server.ts",
+          "signature_hash": "f5e05d93a9a609f33ba7a67a219c6fa49c25f1eb9a0e5640643f147039367746"
         }
       }
     },
     "operation.supabase_client::session_proxy": {
       "signatures": {
+        "src::lib::supabase::cookies::hasSupabaseAuthCookie": {
+          "file": "src/lib/supabase/cookies.ts",
+          "signature_hash": "b6b6a8e8e1c876ce8cfd5d124cf58358e77431f6d898e93f4c7ef5b570a05538"
+        },
         "src::proxy::config": {
           "file": "src/proxy.ts",
-          "signature_hash": "1180be40652ebcf87e0cd169d918459d0f1261fa734721a9b4e3da0d3413f004"
+          "signature_hash": "c31c9f9ce47d34ee0e1297288dd69ae984bd3e81b4bbc90ccccfb0a3fa323eaa"
         },
         "src::proxy::proxy": {
           "file": "src/proxy.ts",
