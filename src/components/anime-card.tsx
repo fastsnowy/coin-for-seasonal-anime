@@ -65,9 +65,12 @@ export function AnimeCard({
         <AspectRatio ratio={16 / 9} className="overflow-hidden bg-muted">
           <Thumbnail
             src={work.image}
+            fallbackSrc={work.imageFallback}
             alt={work.title}
             width={320}
             height={180}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         </AspectRatio>

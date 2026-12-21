@@ -9,12 +9,12 @@ export const maxDuration = 10;
 // 画像取得の合計時間の上限 (リダイレクト含む)
 const TOTAL_BUDGET_MS = 8_000;
 
-const CACHE_CONTROL = "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
+const CACHE_CONTROL = "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=2592000, immutable";
 
 function notFound() {
   return new Response(null, {
     status: 404,
-    headers: { "Cache-Control": "public, max-age=300, s-maxage=300" },
+    headers: { "Cache-Control": "public, max-age=300, s-maxage=3600" },
   });
 }
 

@@ -5,26 +5,36 @@ import { type ImgHTMLAttributes, useState } from "react";
 
 type ThumbnailProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "onError"> & {
   src: string;
+  fallbackSrc?: string;
   alt: string;
 };
 
-/** 画像の読み込みに失敗したらプレースホルダへ切り替える (1回のみ。ループしない) */
-export function Thumbnail({ src, alt, ...props }: ThumbnailProps) {
-  const [failedSrc, setFailedSrc] = useState<string>();
-  const failed = failedSrc === src;
+/**
+ * 画像の読み込みに失敗したら、fallbackSrc (プロキシ等) → プレースホルダ の順に切り替える。
+ * 各候補は1回のみ試すためループしない。
+ */
+export function Thumbnail({ src, fallbackSrc, alt, ...props }: ThumbnailProps) {
+  const candidates = [src, ...(fallbackSrc && fallbackSrc !== src ? [fallbackSrc] : []), PLACEHOLDER_IMAGE];
+  const [failure, setFailure] = useState<{ src: string; stage: number }>({ src, stage: 0 });
+  const stage = failure.src === src ? failure.stage : 0;
+  const currentSrc = candidates[Math.min(stage, candidates.length - 1)] ?? PLACEHOLDER_IMAGE;
+
+  const advance = () => {
+    if (stage >= candidates.length - 1) return;
+    setFailure({ src, stage: stage + 1 });
+  };
+
   return (
     <img
       {...props}
       ref={(img) => {
         // ハイドレーション前に失敗した画像は onError が発火しないため、ここで検出する
-        if (img?.complete && img.naturalWidth === 0 && src !== PLACEHOLDER_IMAGE) setFailedSrc(src);
+        if (img?.complete && img.naturalWidth === 0 && currentSrc !== PLACEHOLDER_IMAGE) advance();
       }}
-      src={failed ? PLACEHOLDER_IMAGE : src}
+      src={currentSrc}
       alt={alt}
       referrerPolicy="no-referrer"
-      onError={() => {
-        if (src !== PLACEHOLDER_IMAGE) setFailedSrc(src);
-      }}
+      onError={advance}
     />
   );
 }

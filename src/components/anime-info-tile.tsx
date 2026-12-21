@@ -1,7 +1,7 @@
 "use client";
 
+import { Thumbnail } from "@/components/thumbnail";
 import type { Anime } from "@/lib/annict-works";
-import { toCssUrl } from "@/lib/safe-url";
 import { Coins, Eye } from "lucide-react";
 
 type AnimeInfoTileProps = {
@@ -12,9 +12,13 @@ type AnimeInfoTileProps = {
 export function AnimeInfoTile({ anime, totalCoins }: AnimeInfoTileProps) {
   return (
     <div className="flex-1 min-w-0 group relative flex items-center h-20 overflow-hidden rounded-lg border border-border">
-      <div
-        className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-        style={{ backgroundImage: toCssUrl(anime.image) }}
+      <Thumbnail
+        src={anime.image}
+        fallbackSrc={anime.imageFallback}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-black/65" />
 

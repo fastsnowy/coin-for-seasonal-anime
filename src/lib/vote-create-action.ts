@@ -24,11 +24,15 @@ export async function createVoteAction(input: unknown) {
 
   const supabase = await createSupabaseServerClient();
 
-  const {
+  let {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) throw new Error("Authentication required");
+  if (!user) {
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error || !data.user) throw new Error("Authentication required");
+    user = data.user;
+  }
 
   const resultId = crypto.randomUUID();
   const deleteId = generateDeleteId();

@@ -6,7 +6,7 @@ import { getAnimeByYearAndSeason } from "@/lib/anime-data";
 import { getSeasonName, getSeasonType } from "@/lib/seasons";
 import type { Season } from "@/lib/seasons";
 import { DB_VIEWS } from "@/config/database";
-import { createSupabaseServerClient } from "@/lib/supabaseClient";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -49,7 +49,7 @@ export const revalidate = 360;
 export default async function SeasonPage({
   params,
 }: { params: Promise<{ id: string }> }) {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   // URLパラメータから年と季節を取得
   const { id } = await params;
   const match = id.match(/^(\d{4})-(spring|summer|autumn|winter)$/);

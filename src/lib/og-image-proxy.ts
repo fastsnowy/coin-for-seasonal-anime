@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { toSafeHttpUrl } from "./safe-url";
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 // SVG はスクリプトを含められるため許可しない
 const ALLOWED_IMAGE_TYPES = new Set([
