@@ -1,7 +1,7 @@
 import AnimeGrid from "@/components/anime-grid";
 import { Breadcrumb } from "@/components/breadcrumb";
 import RankingSection from "@/components/ranking-section";
-import { siteName } from "@/config/constant";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, siteName } from "@/config/constant";
 import { getAnimeByYearAndSeason } from "@/lib/anime-data";
 import { getSeasonName, getSeasonType } from "@/lib/seasons";
 import type { Season } from "@/lib/seasons";
@@ -32,7 +32,11 @@ export async function generateMetadata({
 }
 
 // 動的パラメータの生成（静的生成するパスを指定）
+// CI など外部 API 資格情報が無いビルド環境ではオンデマンド ISR に委ねる
 export async function generateStaticParams() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !process.env.ANNICT_TOKEN) {
+    return [];
+  }
   const currentYear = getJSTDate().getFullYear();
   return [
     { id: `${currentYear}-winter` },
@@ -73,16 +77,10 @@ export default async function SeasonPage({
     .select("annict_id, total_coin_value, uu")
     .eq("season", `${year}-${season}`)
     .order("total_coin_value", { ascending: false });
-  if (error) {
+  // 一時的な DB 障害を 200 OK として ISR キャッシュに上書きしないよう例外を送出する
+  if (error || !coins) {
     console.error("Failed to fetch total coin data", error);
-  }
-
-  if (!coins) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="py-10 text-center">データの取得に失敗しました</div>
-      </div>
-    );
+    throw new Error("Failed to fetch total coin data");
   }
   return (
     <div className="container mx-auto max-w-5xl px-4 pt-4 pb-8">

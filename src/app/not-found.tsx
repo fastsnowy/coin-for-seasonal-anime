@@ -23,7 +23,7 @@ export default function NotFound() {
             <Link href="/">ホームへ戻る</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/my-votes">投票履歴</Link>
+            <Link href="/my-votes" prefetch={false}>投票履歴</Link>
           </Button>
         </div>
       </div>

@@ -9,3 +9,18 @@ export function hasSupabaseAuthCookie(
 ): boolean {
   return cookies.some(({ name }) => SUPABASE_AUTH_COOKIE_PATTERN.test(name));
 }
+
+/** `document.cookie` 形式のヘッダー文字列から Supabase 認証トークン Cookie の有無を判定する */
+export function hasSupabaseAuthCookieInHeader(cookieHeader: string): boolean {
+  if (!cookieHeader) return false;
+  const cookies: { name: string }[] = [];
+  for (const entry of cookieHeader.split(";")) {
+    const separatorIndex = entry.indexOf("=");
+    const rawName = separatorIndex === -1 ? entry : entry.slice(0, separatorIndex);
+    const name = rawName.trim();
+    if (name) {
+      cookies.push({ name });
+    }
+  }
+  return hasSupabaseAuthCookie(cookies);
+}

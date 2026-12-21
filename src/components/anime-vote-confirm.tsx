@@ -69,10 +69,10 @@ export function VoteConfirm({
   const resetBetAnimeWorkId = useResetAtom(atomBetAnimeWorkId);
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedItems, setSubmittedItems] = useState<BetAnimes>([]);
   const isSubmittingRef = useRef(false);
-  const submittedItemsRef = useRef<BetAnimes>([]);
   const router = useRouter();
-  const displayItems = isSubmitting ? submittedItemsRef.current : betCoinValue;
+  const displayItems = isSubmitting ? submittedItems : betCoinValue;
   const totalCoins = displayItems.reduce(
     (acc, item) => acc + item.coin_value,
     0,
@@ -83,13 +83,14 @@ export function VoteConfirm({
       return;
     }
 
-    submittedItemsRef.current = betCoinValue;
+    const itemsToSubmit = betCoinValue;
+    setSubmittedItems(itemsToSubmit);
     setIsSubmitting(true);
     isSubmittingRef.current = true;
     onSubmittingChange?.(true);
 
     try {
-      const result = await createVote(submittedItemsRef.current, seasonName);
+      const result = await createVote(itemsToSubmit, seasonName);
 
       if (result) {
         const { resultId } = result;
@@ -107,16 +108,16 @@ export function VoteConfirm({
 
         resetAllBetCoins();
         resetBetAnimeWorkId();
-        router.push(`/results?id=${resultId}`);
+        router.push(`/results/${resultId}`);
       } else {
-        submittedItemsRef.current = [];
+        setSubmittedItems([]);
         setIsSubmitting(false);
         isSubmittingRef.current = false;
         onSubmittingChange?.(false);
       }
     } catch (error) {
       console.error("投票エラー:", error);
-      submittedItemsRef.current = [];
+      setSubmittedItems([]);
       setIsSubmitting(false);
       isSubmittingRef.current = false;
       onSubmittingChange?.(false);

@@ -18,6 +18,7 @@ interface UserMenuClientProps {
   isAnonymous: boolean;
   displayName?: string;
   avatarUrl?: string;
+  onSignedOut?: () => void;
 }
 
 export function UserMenuClient({
@@ -25,6 +26,7 @@ export function UserMenuClient({
   isAnonymous,
   displayName,
   avatarUrl,
+  onSignedOut,
 }: UserMenuClientProps) {
   return (
     <DropdownMenu>
@@ -65,7 +67,7 @@ export function UserMenuClient({
 
         {isLoggedIn && !isAnonymous && (
           <DropdownMenuItem asChild>
-            <Link href="/mypage" className="cursor-pointer">
+            <Link href="/mypage" prefetch={false} className="cursor-pointer">
               <User className="mr-2 h-4 w-4" />
               マイページ
             </Link>
@@ -73,7 +75,7 @@ export function UserMenuClient({
         )}
 
         <DropdownMenuItem asChild>
-          <Link href="/my-votes" className="cursor-pointer">
+          <Link href="/my-votes" prefetch={false} className="cursor-pointer">
             <History className="mr-2 h-4 w-4" />
             投票履歴
           </Link>
@@ -83,14 +85,14 @@ export function UserMenuClient({
           <>
             {isLoggedIn && isAnonymous && (
               <DropdownMenuItem asChild>
-                <Link href="/link" className="cursor-pointer">
+                <Link href="/link" prefetch={false} className="cursor-pointer">
                   <Link2 className="mr-2 h-4 w-4" />
                   Annictアカウント連携
                 </Link>
               </DropdownMenuItem>
             )}
             <DropdownMenuItem asChild>
-              <Link href="/login" className="cursor-pointer">
+              <Link href="/login" prefetch={false} className="cursor-pointer">
                 <LogIn className="mr-2 h-4 w-4" />
                 ログイン
               </Link>
@@ -99,6 +101,7 @@ export function UserMenuClient({
         ) : (
           <DropdownMenuItem
             onClick={async () => {
+              onSignedOut?.();
               await signOut();
             }}
             className="cursor-pointer"

@@ -55,6 +55,7 @@ export function VoteHistoryList({
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                 <Link
                   href={`/seasons/${group.season}`}
+                  prefetch={false}
                   className="text-sm font-bold text-foreground transition-colors hover:text-coin"
                 >
                   {group.seasonLabel}
@@ -85,7 +86,8 @@ export function VoteHistoryList({
                 </span>
 
                 <Link
-                  href={`/results?id=${group.createdId}`}
+                  href={`/results/${group.createdId}`}
+                  prefetch={false}
                   className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   結果を見る

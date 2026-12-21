@@ -11,7 +11,10 @@ import { VoteSummaryStrip } from "@/components/vote-summary-strip";
 import { siteName } from "@/config/constant";
 import { DB_TABLES } from "@/config/database";
 import { getAnimeMapByIds } from "@/lib/anime-data";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  getOptionalServerUser,
+} from "@/lib/supabase/server";
 import { ArrowRight, Coins, History, Link2, LogIn } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,10 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MyVotesPage() {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getOptionalServerUser();
 
   const isLinkedAccount = Boolean(user && !user.is_anonymous);
 
@@ -47,7 +47,7 @@ export default async function MyVotesPage() {
             </p>
           </div>
           <Button asChild size="sm" className="gap-1.5">
-            <Link href="/login?next=/my-votes">
+            <Link href="/login?next=/my-votes" prefetch={false}>
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
               ログイン
             </Link>
@@ -56,6 +56,8 @@ export default async function MyVotesPage() {
       </VotePageShell>
     );
   }
+
+  const supabase = await createSupabaseServerClient();
 
   const { data: votes } = await supabase
     .from(DB_TABLES.COINS)

@@ -37,10 +37,8 @@ export async function proxy(request: NextRequest) {
   return supabaseResponse;
 }
 
-// api・メタデータルートはセッション更新を必要としない。
-// UserMenu を描画するページ (/results, /privacy 等) は、認証 Cookie 保有時のトークン更新漏れを防ぐため対象に残す。
+// 公開・ISR ページ (/, /seasons/*, /results*, /privacy 等) は CDN キャッシュから直接配信し、
+// Vercel Compute (Fast Origin Transfer) を経由させないため、サーバー側で認証 Cookie を読むページに限定する。
 export const config = {
-  matcher: [
-    "/((?!api/|icon|apple-icon|robots\\.txt|sitemap\\.xml|_next/static|_next/image|favicon.ico|auth/callback|auth/confirm|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/my-votes/:path*", "/mypage/:path*", "/login/:path*", "/link/:path*"],
 };

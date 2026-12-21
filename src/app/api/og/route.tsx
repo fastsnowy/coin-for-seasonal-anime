@@ -1,14 +1,12 @@
 import { ImageResponse } from "next/og";
 import { siteDescription, siteName } from "@/config/constant";
 
-export const runtime = "edge";
+export const dynamic = "force-static";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-
-    const title = searchParams.get("title") || siteName;
-    const description = searchParams.get("description") || siteDescription;
+    const title = siteName;
+    const description = siteDescription;
 
     return new ImageResponse(
       (
