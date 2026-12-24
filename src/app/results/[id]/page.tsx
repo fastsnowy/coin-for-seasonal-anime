@@ -180,7 +180,6 @@ export default async function ResultDetailPage({
         <ResultsClient
           animeList={animeList}
           coins={coins}
-          id={validId}
           votedCoins={data}
         />
 

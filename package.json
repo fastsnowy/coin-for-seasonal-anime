@@ -10,7 +10,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "biome lint --error-on-warnings",
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "audit": "pnpm audit --audit-level moderate"
@@ -55,8 +55,6 @@
     "@types/node": "^26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "eslint": "^10.17.0",
-    "eslint-config-next": "16.5.3",
     "supabase": "^3.7.0",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",

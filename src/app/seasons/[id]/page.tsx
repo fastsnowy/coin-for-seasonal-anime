@@ -62,7 +62,7 @@ export default async function SeasonPage({
     notFound();
   }
 
-  const year = Number.parseInt(match[1]);
+  const year = Number.parseInt(match[1], 10);
   const season = match[2] as Season;
   const seasonName = getSeasonName(season);
   const seasonType = getSeasonType(year, season);

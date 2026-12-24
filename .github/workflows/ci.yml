@@ -81,14 +81,11 @@ jobs:
       - name: Run TypeScript check
         run: pnpm typecheck
 
-  lint-changed:
-    name: Lint (Changed Files)
-    if: github.event_name == 'pull_request'
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
 
       - uses: pnpm/action-setup@v6.1.1
 
@@ -100,18 +97,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint changed JS/TS files
-        env:
-          GITHUB_BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch origin "$GITHUB_BASE_REF"
-          TARGET="$(git merge-base "origin/$GITHUB_BASE_REF" HEAD)" || exit 1
-          mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$TARGET" HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs')
-          if [ "${#FILES[@]}" -eq 0 ]; then
-            echo "No JS/TS files changed."
-            exit 0
-          fi
-          pnpm exec eslint "${FILES[@]}"
+      - name: Run Biome lint
+        run: pnpm lint
 
   test:
     name: Test

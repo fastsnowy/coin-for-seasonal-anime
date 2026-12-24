@@ -51,6 +51,7 @@ export default function RankingSection({
             )}
           >
             <span
+              role="img"
               aria-label={`${i + 1}位`}
               className={cn(
                 "shrink-0 text-4xl font-medium leading-none tracking-tighter tabular-nums",
