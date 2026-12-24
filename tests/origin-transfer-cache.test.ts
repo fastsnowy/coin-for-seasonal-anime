@@ -163,8 +163,8 @@ test("createTtlCache evicts oldest entry when maxEntries is exceeded", async () 
 });
 
 test("next.config rewrites legacy /results?id=<uuid> links in beforeFiles to ISR /results/:id route", async () => {
-  assert.ok(nextConfig.rewrites);
-  const rewrites = await nextConfig.rewrites();
+  assert.equal(typeof nextConfig.rewrites, "function");
+  const rewrites = await nextConfig.rewrites!();
   assert.equal(
     Array.isArray(rewrites),
     false,
