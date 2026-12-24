@@ -1,9 +1,6 @@
 import { DeleteAccountDialog } from "@/components/delete-account-dialog";
-import { Thumbnail } from "@/components/thumbnail";
 import { Button } from "@/components/ui/button";
-import { VoteHistoryList } from "@/components/vote-history-list";
 import {
-  collectVoteAnnictIds,
   getAnnictUsername,
   getUserDisplayName,
   groupVotes,
@@ -13,12 +10,11 @@ import { VotePageShell } from "@/components/vote-page-shell";
 import { VoteSummaryStrip } from "@/components/vote-summary-strip";
 import { siteName } from "@/config/constant";
 import { DB_TABLES } from "@/config/database";
-import { getAnimeMapByIds } from "@/lib/anime-data";
 import {
   createSupabaseServerClient,
   getOptionalServerUser,
 } from "@/lib/supabase/server";
-import { ArrowRight, ChevronRight, Coins, UserCircle } from "lucide-react";
+import { ArrowRight, Coins, UserCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,8 +22,6 @@ import { redirect } from "next/navigation";
 export const metadata: Metadata = {
   title: `マイページ | ${siteName}`,
 };
-
-const RECENT_VOTE_COUNT = 5;
 
 export default async function MyPage() {
   const user = await getOptionalServerUser();
@@ -51,8 +45,6 @@ export default async function MyPage() {
 
   const voteGroups = groupVotes(votes ?? []);
   const stats = summarizeVoteHistory(voteGroups);
-  const recentGroups = voteGroups.slice(0, RECENT_VOTE_COUNT);
-  const animeById = await getAnimeMapByIds(collectVoteAnnictIds(voteGroups));
 
   return (
     <VotePageShell
@@ -90,142 +82,65 @@ export default async function MyPage() {
     >
       <VoteSummaryStrip stats={stats} />
 
-      {voteGroups.length > 0 && (
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <section aria-labelledby="season-summary-heading">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="season-summary-heading" className="text-sm font-bold">
-                シーズン別
-              </h2>
-              <span className="text-xs tabular-nums text-muted-foreground">
-                {stats.seasonSummaries.length}期
-              </span>
-            </div>
-
-            <ul className="divide-y divide-border border-y border-border">
-              {stats.seasonSummaries.map((season) => (
-                <li
-                  key={season.season}
-                  className="flex items-center gap-3 py-2.5"
-                >
-                  <Link
-                    href={`/seasons/${season.season}`}
-                    className="w-24 shrink-0 text-sm font-semibold text-foreground transition-colors hover:text-coin"
-                  >
-                    {season.seasonLabel}
-                  </Link>
-                  <span className="min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground">
-                    {season.voteCount}回 · {season.uniqueWorkCount}作品
-                  </span>
-                  <div
-                    className="hidden h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-muted sm:block"
-                    aria-hidden="true"
-                  >
-                    <div
-                      className="h-full bg-coin/80"
-                      style={{ width: `${season.sharePct}%` }}
-                    />
-                  </div>
-                  <span className="w-16 shrink-0 text-right text-sm font-bold tabular-nums text-coin">
-                    {season.totalCoins.toLocaleString()}枚
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="top-works-heading">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="top-works-heading" className="text-sm font-bold">
-                よく賭けた作品
-              </h2>
-              <span className="text-xs text-muted-foreground">
-                合計コイン上位
-              </span>
-            </div>
-
-            <ol className="divide-y divide-border border-y border-border">
-              {stats.topWorks.map((work, index) => {
-                const anime = animeById[work.annictId];
-                return (
-                  <li
-                    key={work.annictId}
-                    className="flex items-center gap-2.5 py-2"
-                  >
-                    <span className="w-4 shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {index + 1}
-                    </span>
-                    <div className="h-7 w-12 shrink-0 overflow-hidden rounded-sm bg-muted">
-                      {anime?.image ? (
-                        <Thumbnail
-                          src={anime.image}
-                          fallbackSrc={anime.imageFallback}
-                          alt={anime.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className="truncate text-xs font-medium text-foreground sm:text-sm"
-                        title={anime?.title}
-                      >
-                        {anime?.title ?? `作品ID: ${work.annictId}`}
-                      </p>
-                      <p className="text-[11px] tabular-nums text-muted-foreground">
-                        {anime?.media ? `${anime.media} · ` : ""}
-                        {work.voteCount}回投票 · {work.latestSeasonLabel}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-sm font-bold tabular-nums text-coin">
-                      {work.totalCoins.toLocaleString()}枚
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        </div>
-      )}
-
-      <section className="mt-10" aria-labelledby="recent-votes-heading">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 id="recent-votes-heading" className="text-sm font-bold">
-            最近の投票
-          </h2>
-          {voteGroups.length > 0 && (
-            <Link
-              href="/my-votes"
-              className="inline-flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              すべて見る（全{voteGroups.length}件）
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+      {voteGroups.length === 0 ? (
+        <div className="mt-8 flex flex-col items-center gap-4 border-y border-border py-14 text-center">
+          <Coins
+            className="h-8 w-8 text-muted-foreground/40"
+            aria-hidden="true"
+          />
+          <p className="text-sm text-muted-foreground">
+            まだ投票していません
+          </p>
+          <Button asChild size="sm" className="gap-1.5">
+            <Link href="/">
+              投票する
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-          )}
+          </Button>
         </div>
-
-        {recentGroups.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 border-y border-border py-14 text-center">
-            <Coins
-              className="h-8 w-8 text-muted-foreground/40"
-              aria-hidden="true"
-            />
-            <p className="text-sm text-muted-foreground">
-              まだ投票していません
-            </p>
-            <Button asChild size="sm" className="gap-1.5">
-              <Link href="/">
-                投票する
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </Button>
+      ) : (
+        <section className="mt-8" aria-labelledby="season-summary-heading">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 id="season-summary-heading" className="text-sm font-bold">
+              シーズン別
+            </h2>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {stats.seasonSummaries.length}期
+            </span>
           </div>
-        ) : (
-          <VoteHistoryList groups={recentGroups} animeById={animeById} />
-        )}
-      </section>
+
+          <ul className="divide-y divide-border border-y border-border">
+            {stats.seasonSummaries.map((season) => (
+              <li
+                key={season.season}
+                className="flex items-center gap-3 py-2.5"
+              >
+                <Link
+                  href={`/seasons/${season.season}`}
+                  className="w-24 shrink-0 text-sm font-semibold text-foreground transition-colors hover:text-coin"
+                >
+                  {season.seasonLabel}
+                </Link>
+                <span className="min-w-0 flex-1 truncate text-xs tabular-nums text-muted-foreground">
+                  {season.voteCount}回 · {season.uniqueWorkCount}作品
+                </span>
+                <div
+                  className="hidden h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-muted sm:block"
+                  aria-hidden="true"
+                >
+                  <div
+                    className="h-full bg-coin/80"
+                    style={{ width: `${season.sharePct}%` }}
+                  />
+                </div>
+                <span className="w-16 shrink-0 text-right text-sm font-bold tabular-nums text-coin">
+                  {season.totalCoins.toLocaleString()}枚
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section
         className="mt-12 border-t border-border pt-6"
