@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anicoy</title>
+</head>
+<body>
+<p><a href="https://anicoy.party/">anicoy.party</a> へ移動しています。</p>
+<script>
+const newOrigin = "https://anicoy.party";
+const retrySeconds = 600;
+const path = location.pathname + location.search;
+
+const parts = document.cookie.split("; ").flatMap((entry) => {
+  const separator = entry.indexOf("=");
+  const name = entry.slice(0, separator);
+  const match = /^sb-.+-auth-token(?:\.(\d+))?$/.exec(name);
+  return match ? [{ name, value: entry.slice(separator + 1), index: match[1] }] : [];
+});
+const whole = parts.find((part) => part.index === undefined);
+const session = whole
+  ? whole.value
+  : parts.sort((a, b) => a.index - b.index).map((part) => part.value).join("");
+
+if (session) {
+  // 送信に失敗しても再試行できるよう、すぐには消さず短時間で失効させる
+  for (const { name, value } of parts) {
+    document.cookie = `${name}=${value}; path=/; max-age=${retrySeconds}; samesite=lax`;
+  }
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = `${newOrigin}/auth/handoff?next=${encodeURIComponent(path)}`;
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = "session";
+  input.value = session;
+  form.append(input);
+  document.body.append(form);
+  form.submit();
+} else {
+  location.replace(newOrigin + path);
+}
+</script>
+</body>
+</html>

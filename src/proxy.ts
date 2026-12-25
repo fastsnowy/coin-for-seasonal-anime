@@ -37,8 +37,8 @@ export async function proxy(request: NextRequest) {
   return supabaseResponse;
 }
 
-// 公開・ISR ページ (/, /seasons/*, /results*, /privacy 等) は CDN キャッシュから直接配信し、
-// Vercel Compute (Fast Origin Transfer) を経由させないため、サーバー側で認証 Cookie を読むページに限定する。
+// 公開・ISR ページ (/, /seasons/*, /results*, /privacy 等) は認証処理を挟まずキャッシュから配信するため、
+// サーバー側で認証 Cookie を読むページに限定する。
 export const config = {
   matcher: ["/my-votes/:path*", "/mypage/:path*", "/login/:path*", "/link/:path*"],
 };

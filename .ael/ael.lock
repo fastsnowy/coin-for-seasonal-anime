@@ -47,7 +47,7 @@
       "verifier_symbols": {
         "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
           "file": "tests/security.test.ts",
-          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+          "body_hash": "1311ad5bccc4e85e9be35b35f14a97291a2035650ca95440c9f0ebbfaf630984"
         },
         "tests::security.test::oauth_next_paths_stay_on_the_same_origin": {
           "file": "tests/security.test.ts",
@@ -74,6 +74,14 @@
         }
       }
     },
+    "invariant.session_handoff_trusted_origin_only": {
+      "verifier_symbols": {
+        "tests::session-handoff.test::session_handoff_accepts_only_supabase_session_cookie_values": {
+          "file": "tests/session-handoff.test.ts",
+          "body_hash": "82fbff6a8812b71ed56e2d90045962dc4ea9515742dd96934af8f1ea1e82becd"
+        }
+      }
+    },
     "invariant.signed_image_proxy_only": {
       "verifier_symbols": {
         "tests::security.test::ogp_image_proxy_urls_must_carry_a_valid_hmac_signature": {
@@ -84,17 +92,9 @@
     },
     "invariant.ssrf_private_network_isolation": {
       "verifier_symbols": {
-        "tests::security.test::connect_time_dns_lookup_only_returns_validated_public_addresses": {
-          "file": "tests/security.test.ts",
-          "body_hash": "6ded490b1617c391db1ab3856d46c80cd9213f9db9dc89595fbc14d06111fb0d"
-        },
         "tests::security.test::ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses": {
           "file": "tests/security.test.ts",
           "body_hash": "30a8d0bccece7b5a1a06f0d8abbe583d974a24ef412e1416305bd8039c014039"
-        },
-        "tests::security.test::the_ssrf_safe_agent_refuses_to_connect_when_a_hostname_resolves_to_loopback": {
-          "file": "tests/security.test.ts",
-          "body_hash": "e9ce6a91ca37f957e1be2bb81b71ba86ebe5e92fe28925c6b126f9a91c8cd685"
         }
       }
     },
@@ -274,7 +274,7 @@
       "verifier_symbols": {
         "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
           "file": "tests/security.test.ts",
-          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+          "body_hash": "1311ad5bccc4e85e9be35b35f14a97291a2035650ca95440c9f0ebbfaf630984"
         }
       }
     },
@@ -317,7 +317,7 @@
       "verifier_symbols": {
         "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
           "file": "tests/security.test.ts",
-          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+          "body_hash": "1311ad5bccc4e85e9be35b35f14a97291a2035650ca95440c9f0ebbfaf630984"
         },
         "tests::security.test::oauth_next_paths_stay_on_the_same_origin": {
           "file": "tests/security.test.ts",
@@ -335,11 +335,37 @@
       "verifier_symbols": {
         "tests::security.test::oauth_callback_origin_uses_deployment_configuration": {
           "file": "tests/security.test.ts",
-          "body_hash": "e9b0a213425e72717e50ff1c656fec245827b2553c4052479a49ffc4f5f1173a"
+          "body_hash": "1311ad5bccc4e85e9be35b35f14a97291a2035650ca95440c9f0ebbfaf630984"
         },
         "tests::security.test::oauth_next_paths_stay_on_the_same_origin": {
           "file": "tests/security.test.ts",
           "body_hash": "5dc6059ad7e139cd53b4322eacca763e4f6b6b6143e89de42d63f95980d0ed0b"
+        }
+      }
+    },
+    "operation.auth_web::session_handoff": {
+      "signatures": {
+        "src::app::auth::handoff::route::POST": {
+          "file": "src/app/auth/handoff/route.ts",
+          "signature_hash": "cfd06c4e96d405851a430e4ffe014db969dc2eb1a9e071e97678507b68e2e867"
+        },
+        "src::lib::session-handoff::parseSessionCookieValue": {
+          "file": "src/lib/session-handoff.ts",
+          "signature_hash": "ede1a341f0e6d665698eadca0d06a70a766b15a441ff1c232796f3419e6266c2"
+        }
+      },
+      "verifier_symbols": {
+        "tests::security.test::oauth_next_paths_stay_on_the_same_origin": {
+          "file": "tests/security.test.ts",
+          "body_hash": "5dc6059ad7e139cd53b4322eacca763e4f6b6b6143e89de42d63f95980d0ed0b"
+        },
+        "tests::session-handoff.test::session_handoff_accepts_only_supabase_session_cookie_values": {
+          "file": "tests/session-handoff.test.ts",
+          "body_hash": "82fbff6a8812b71ed56e2d90045962dc4ea9515742dd96934af8f1ea1e82becd"
+        },
+        "tests::session-handoff.test::the_legacy_domain_redirects_everyone_except_visitors_with_a_session": {
+          "file": "tests/session-handoff.test.ts",
+          "body_hash": "ca1b274838ee4f1f721169e079d7a22662db3a5ae05c81cb3582c8f49d75a928"
         }
       }
     },
@@ -352,20 +378,20 @@
     },
     "operation.og_proxy::fetch_og_image_url": {
       "signatures": {
-        "src::lib::og-image::createSafeAgent": {
-          "file": "src/lib/og-image.ts",
-          "signature_hash": "8e4bde8bc50826ee70fcb9b4cf872d2f8c85aa4369aaed48bd940721f4659d0c"
-        },
         "src::lib::og-image::fetchOgImageUrl": {
           "file": "src/lib/og-image.ts",
           "signature_hash": "83a1fb9070dc02b41dbca16dc02e2af70abbdf6f5dac3300d2e10fd35fdc5858"
+        },
+        "src::lib::og-image::fetchPublic": {
+          "file": "src/lib/og-image.ts",
+          "signature_hash": "85d7c03c638a53a9fac1f022d6c3bab91a91abccc1db3f1500c55538d42e7914"
+        },
+        "src::lib::og-image::isPublicHttpUrl": {
+          "file": "src/lib/og-image.ts",
+          "signature_hash": "759d560fc65c5e8b2067fc1af35d2fbd1f0b20d82f1695e32f610a4922d1e8fd"
         }
       },
       "verifier_symbols": {
-        "tests::security.test::connect_time_dns_lookup_only_returns_validated_public_addresses": {
-          "file": "tests/security.test.ts",
-          "body_hash": "6ded490b1617c391db1ab3856d46c80cd9213f9db9dc89595fbc14d06111fb0d"
-        },
         "tests::security.test::ogp_fetch_failures_are_classified_so_only_definitive_results_get_cached": {
           "file": "tests/security.test.ts",
           "body_hash": "ca4da0c905f8bdaf260522cc23e5168892d4a4f67ae19d6f0a9a5fe1b7e9dcd5"
@@ -377,10 +403,6 @@
         "tests::security.test::ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses": {
           "file": "tests/security.test.ts",
           "body_hash": "30a8d0bccece7b5a1a06f0d8abbe583d974a24ef412e1416305bd8039c014039"
-        },
-        "tests::security.test::the_ssrf_safe_agent_refuses_to_connect_when_a_hostname_resolves_to_loopback": {
-          "file": "tests/security.test.ts",
-          "body_hash": "e9ce6a91ca37f957e1be2bb81b71ba86ebe5e92fe28925c6b126f9a91c8cd685"
         }
       }
     },

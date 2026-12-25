@@ -72,7 +72,7 @@ export default function PrivacyPage() {
             </SubSection>
             <SubSection title="(4) アクセス解析の情報">
               <p>
-                サービス改善のため、Vercel Web Analytics
+                サービス改善のため、Cloudflare Web Analytics
                 を利用して、閲覧したページ、参照元、国・地域、ブラウザ、OS、端末の種類などを取得します。これらは統計として集計され、特定の個人を識別する目的では利用しません。
               </p>
             </SubSection>
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className="text-muted-foreground mt-3">
-              アクセス解析（Vercel Web Analytics）は Cookie
+              アクセス解析（Cloudflare Web Analytics）は Cookie
               を使用しません。また、広告目的の Cookie は使用していません。
             </p>
           </Section>
@@ -145,17 +145,17 @@ export default function PrivacyPage() {
                 </a>
               </li>
               <li>
-                <strong>Vercel</strong>
-                ：ホスティングおよびアクセス解析（Vercel Web
+                <strong>Cloudflare</strong>
+                ：ホスティングおよびアクセス解析（Cloudflare Web
                 Analytics）に利用します。
                 <br />
                 <a
-                  href="https://vercel.com/legal/privacy-policy"
+                  href="https://www.cloudflare.com/privacypolicy/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline"
                 >
-                  Vercel プライバシーポリシー
+                  Cloudflare プライバシーポリシー
                 </a>
               </li>
               <li>
@@ -219,7 +219,7 @@ export default function PrivacyPage() {
           </Section>
 
           <p className="text-xs text-muted-foreground mt-10 pt-6 border-t border-border/50">
-            最終更新日: 2026年12月21日
+            最終更新日: 2026年12月26日
           </p>
         </article>
       </div>

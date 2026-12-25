@@ -109,7 +109,7 @@ DB適用とアプリのデプロイを同じメンテナンス時間内で行っ
 - 退会処理のservice roleによる更新と、匿名ログイン済みユーザーの投票は維持。
 
 OAuth用の `APP_URL` をデプロイ環境に設定してください（例: `https://your-domain.example`）。
-未設定時は `VERCEL_PROJECT_PRODUCTION_URL`、開発環境のみ `http://localhost:3000` を使います。
+本番の値は `cloudflare.config.ts` で設定します。開発環境で未設定の場合のみ `http://localhost:3000` を使います。
 プレビューや独自ドメインでは、その環境で実際に利用するURLを `APP_URL` に明示し、
 Supabaseのリダイレクト許可リストにも `/auth/callback` を登録してください。
 リクエストのOriginや転送ヘッダーは認証の戻り先として使用しません。

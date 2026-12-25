@@ -15,21 +15,11 @@ impl.Bind(ref.component("supabase_sdk")) {
     packages = ["@supabase/ssr", "@supabase/supabase-js"]
 }
 
-undici_http = ael.Component("undici_http") {
-    title = "Undici HTTP client"
-    statement = "Executes outbound HTTP requests with custom connect-time DNS lookup dispatchers."
-    external = True
-}
-
-impl.Bind(ref.component("undici_http")) {
-    packages = ["undici"]
-}
-
 # --- Core internal components ---
 
 config = ael.Component("config") {
     title = "Deployment configuration"
-    statement = "Provides environment-switched database identifiers, public Supabase coordinates, and Next.js security headers."
+    statement = "Provides environment-switched database identifiers, public Supabase coordinates, security headers, and the Cloudflare Workers build and deployment definition."
     forbids = [
         ael.Forbid(ref.component("anime_domain")) { reason = "Configuration is a zero-dependency stability root." },
         ael.Forbid(ref.component("shared_ui")) { reason = "Configuration must not depend on UI primitives." },
@@ -47,6 +37,8 @@ impl.Bind(ref.component("config")) {
     owns = [
         impl.glob("src/config/**", "Deployment constants and environment-selected table and view names"),
         impl.glob("next.config.ts", "HTTP security headers, legacy result URL rewrites, and Next.js runtime configuration"),
+        impl.glob("vite.config.ts", "vinext build with the Workers Response Store cache adapter"),
+        impl.glob("cloudflare.config.ts", "Worker name, custom domain, bindings, and per-mode environment values"),
     ]
     code = [
         impl.symbol("nextConfig", file="next.config.ts", purpose="Enforces security headers and rewrites legacy /results?id=<uuid> links to ISR /results/:id"),
@@ -68,7 +60,6 @@ shared_ui = ael.Component("shared_ui") {
         ael.Forbid(ref.component("feature_ui")) { reason = "Base UI primitives must not depend upward on feature components." },
         ael.Forbid(ref.component("pages")) { reason = "Base UI primitives must not depend upward on pages." },
         ael.Forbid(ref.component("supabase_sdk")) { reason = "UI primitives must not bundle Supabase SDK clients." },
-        ael.Forbid(ref.component("undici_http")) { reason = "UI primitives run in React and must not import undici." },
     ]
 }
 
@@ -94,7 +85,6 @@ anime_domain = ael.Component("anime_domain") {
         ael.Forbid(ref.component("feature_ui")) { reason = "Pure domain logic must not depend upward on UI components." },
         ael.Forbid(ref.component("pages")) { reason = "Pure domain logic must not depend upward on pages." },
         ael.Forbid(ref.component("supabase_sdk")) { reason = "Pure domain logic must not import Supabase SDK." },
-        ael.Forbid(ref.component("undici_http")) { reason = "Pure domain logic must not perform HTTP I/O." },
     ]
 }
 
@@ -115,9 +105,6 @@ og_proxy = ael.Component("og_proxy") {
     uses = [
         ael.Use(ref.component("anime_domain")) {
             purpose = "Validates extracted OGP image and proxy target URLs as safe http(s) URLs."
-        },
-        ael.Use(ref.component("undici_http")) {
-            purpose = "Issues outbound HTTP GET requests through connect-time DNS-pinned Agent."
         },
     ]
     forbids = [
@@ -161,7 +148,6 @@ annict_catalog = ael.Component("annict_catalog") {
         ael.Forbid(ref.component("pages")) { reason = "Catalog fetcher must not depend upward on pages." },
         ael.Forbid(ref.component("vote_state")) { reason = "Catalog fetcher must not depend on client atoms." },
         ael.Forbid(ref.component("supabase_sdk")) { reason = "Catalog fetcher does not use Supabase SDK." },
-        ael.Forbid(ref.component("undici_http")) { reason = "Catalog fetcher delegates SSRF-guarded external HTTP to og_proxy." },
     ]
     implements = [ref.interface("annict_graphql_client")]
 }
@@ -222,7 +208,6 @@ voting = ael.Component("voting") {
         ael.Forbid(ref.component("pages")) { reason = "Server actions must not depend on App Router pages." },
         ael.Forbid(ref.component("vote_state")) { reason = "Server actions must not import browser Jotai state." },
         ael.Forbid(ref.component("supabase_sdk")) { reason = "Vote persistence must obtain cookie-scoped clients through supabase_client." },
-        ael.Forbid(ref.component("undici_http")) { reason = "Vote persistence does not perform external HTTP requests." },
     ]
     implements = [ref.interface("vote_server_actions"), ref.interface("public_vote_views")]
 }
@@ -245,27 +230,29 @@ auth = ael.Component("auth") {
         ael.Forbid(ref.component("feature_ui")) { reason = "Auth routes and actions must not depend upward on UI components." },
         ael.Forbid(ref.component("pages")) { reason = "Auth routes and actions must not depend upward on pages." },
         ael.Forbid(ref.component("vote_state")) { reason = "Auth flows must not depend on browser voting state." },
-        ael.Forbid(ref.component("undici_http")) { reason = "Auth flows do not use custom undici SSRF agents." },
     ]
 }
 
 auth_web = ael.Component("auth_web") {
     title = "Web auth and callbacks"
-    statement = "Handles Annict OAuth actions, safe callback redirects, OTP confirmation, and GoTrue userinfo filtering."
+    statement = "Handles Annict OAuth actions, safe callback redirects, OTP confirmation, legacy-domain session handoff, and GoTrue userinfo filtering."
     parent = ref.component("auth")
     uses = [
+        ael.Use(ref.component("config")) {
+            purpose = "Reads the legacy origin allowed to hand sessions over."
+        },
         ael.Use(ref.component("supabase_client")) {
-            purpose = "Obtains server Supabase client for OAuth, OTP verification, and delete-user edge invocation."
+            purpose = "Obtains server Supabase client for OAuth, OTP verification, session handoff, and delete-user edge invocation."
         },
         ael.Use(ref.component("supabase_sdk")) {
-            purpose = "Imports EmailOtpType type definition in auth/confirm route handler."
+            purpose = "Imports the EmailOtpType type and the retryable auth error guard in auth route handlers."
         },
         ael.Use(ref.component("delete_user_fn")) {
             via = [ref.interface("delete_user_edge_rpc")]
             purpose = "Invokes Supabase delete-user Edge Function during non-anonymous account withdrawal."
         },
     ]
-    implements = [ref.interface("oauth_callback_http"), ref.interface("annict_userinfo_adapter")]
+    implements = [ref.interface("oauth_callback_http"), ref.interface("session_handoff_http"), ref.interface("annict_userinfo_adapter")]
 }
 
 impl.Bind(ref.component("auth_web")) {
@@ -273,7 +260,8 @@ impl.Bind(ref.component("auth_web")) {
         impl.glob("src/lib/auth-actions.ts", "Server actions for Annict OAuth login, link, sign-out, and account deletion"),
         impl.glob("src/lib/auth-redirect.ts", "Same-origin path sanitization and auth toast URL builders"),
         impl.glob("src/lib/site-origin.ts", "Trusted deployment origin resolution from environment variables"),
-        impl.glob("src/app/auth/**", "OAuth callback and email OTP confirmation route handlers"),
+        impl.glob("src/lib/session-handoff.ts", "Supabase session cookie value parser for the legacy-domain handoff"),
+        impl.glob("src/app/auth/**", "OAuth callback, email OTP confirmation, and session handoff route handlers"),
         impl.glob("src/app/api/annict-userinfo/**", "GoTrue userinfo adapter minimizing Annict profile fields"),
     ]
 }
@@ -308,7 +296,6 @@ vote_state = ael.Component("vote_state") {
         ael.Forbid(ref.component("feature_ui")) { reason = "State atoms must not depend upward on UI components." },
         ael.Forbid(ref.component("pages")) { reason = "State atoms must not depend upward on pages." },
         ael.Forbid(ref.component("supabase_sdk")) { reason = "Browser state atoms must not import Supabase SDK." },
-        ael.Forbid(ref.component("undici_http")) { reason = "Browser state atoms cannot use Node undici." },
     ]
 }
 
@@ -351,7 +338,6 @@ feature_ui = ael.Component("feature_ui") {
         ael.Forbid(ref.component("pages")) { reason = "UI components must remain reusable below App Router pages." },
         ael.Forbid(ref.component("delete_user_fn")) { reason = "UI must invoke account deletion through auth_web Server Actions." },
         ael.Forbid(ref.component("supabase_sdk")) { reason = "UI components obtain Supabase clients only via supabase_client." },
-        ael.Forbid(ref.component("undici_http")) { reason = "UI components must not import Node undici." },
     ]
 }
 
@@ -394,7 +380,6 @@ pages = ael.Component("pages") {
         ael.Forbid(ref.component("og_proxy")) { reason = "Pages receive signed image proxy URLs via annict_catalog rather than touching proxy secrets." },
         ael.Forbid(ref.component("delete_user_fn")) { reason = "Pages delegate account deletion to auth_web Server Actions." },
         ael.Forbid(ref.component("supabase_sdk")) { reason = "Pages obtain Supabase clients through supabase_client." },
-        ael.Forbid(ref.component("undici_http")) { reason = "Pages must not perform unguarded outbound HTTP with undici." },
     ]
     satisfies = [ref.requirement("seasonal_coin_voting"), ref.requirement("public_result_sharing")]
 }
@@ -441,12 +426,13 @@ account_withdrawal_anonymization = ael.Requirement("account_withdrawal_anonymiza
     rationale = "Aggregate seasonal rankings remain intact after user withdrawal without retaining PII in auth.users."
 }
 
-vercel_nodejs_runtime = ael.Constraint("vercel_nodejs_runtime") {
-    title = "Node.js 20+ and pnpm 12 runtime"
-    statement = "Application targets Next.js 16 on Node.js >=20.18.1 with pinned pnpm 12.22.0 and Deno Edge Functions."
+cloudflare_workers_runtime = ael.Constraint("cloudflare_workers_runtime") {
+    aliases = ["constraint.vercel_nodejs_runtime"]
+    title = "Cloudflare Workers runtime"
+    statement = "Application runs Next.js 16 APIs through vinext on Cloudflare Workers, built with Node.js >=22.19.0 and pnpm 12.22.0, alongside Deno Edge Functions."
     category = "platform"
     scope = [ref.component("config"), ref.component("og_proxy"), ref.component("delete_user_fn")]
-    rationale = "og_proxy relies on Node built-in dns/net/crypto and undici while delete-user runs on Supabase Deno."
+    rationale = "og_proxy relies on the Workers fetch and Node-compatible dns/net/crypto modules while delete-user runs on Supabase Deno."
 }
 
 next_config_security_headers_enforced = ael.Assumption("next_config_security_headers_enforced") {

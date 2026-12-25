@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "legacy-domain",
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "missing": [
+        {
+          "type": "header",
+          "key": "cookie",
+          "value": "(?:.*; ?)?sb-[^=;]+-auth-token(?:\\.\\d+)?=.*"
+        }
+      ],
+      "destination": "https://anicoy.party/:path",
+      "permanent": true
+    }
+  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/handoff.html" }]
+}

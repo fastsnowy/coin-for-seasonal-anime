@@ -10,15 +10,15 @@ on:
       target:
         description: "Deployment target"
         required: true
-        default: "vercel-production"
+        default: "cloudflare-production"
         type: choice
         options:
-          - vercel-production
-          - vercel-rollback
+          - cloudflare-production
+          - cloudflare-rollback
           - supabase-dry-run
           - supabase-deploy
-      rollback_url:
-        description: "Previous Vercel deployment URL (required for vercel-rollback)"
+      rollback_version_id:
+        description: "Worker version ID to restore (required for cloudflare-rollback)"
         required: false
         default: ""
         type: string
@@ -31,16 +31,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy-vercel:
-    name: Deploy to Vercel Production
+  deploy-cloudflare:
+    name: Deploy to Cloudflare Workers
     if: >-
       (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       vars.ENABLE_VERCEL_CD == 'true') ||
+       github.event.workflow_run.conclusion == 'success') ||
       (github.event_name == 'workflow_dispatch' &&
-       inputs.target == 'vercel-production')
+       inputs.target == 'cloudflare-production')
     runs-on: ubuntu-latest
     environment: production
+    env:
+      CF_SEND_TELEMETRY: "false"
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -53,53 +54,57 @@ jobs:
           node-version: "22"
           cache: "pnpm"
 
-      - name: Install Vercel CLI
-        run: pnpm add -g vercel
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Pull Vercel environment
+      - name: Build Worker
         env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          : "${NEXT_PUBLIC_SUPABASE_URL:?is not set}" "${NEXT_PUBLIC_SUPABASE_ANON_KEY:?is not set}"
+          pnpm build
 
-      - name: Build production artifact
+      - name: Deploy Worker
         env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ANNICT_TOKEN: ${{ secrets.ANNICT_TOKEN }}
+          OG_IMAGE_PROXY_SECRET: ${{ secrets.OG_IMAGE_PROXY_SECRET }}
+        run: |
+          : "${ANNICT_TOKEN:?is not set}" "${OG_IMAGE_PROXY_SECRET:?is not set}"
+          umask 077
+          jq -n '{ANNICT_TOKEN: env.ANNICT_TOKEN, OG_IMAGE_PROXY_SECRET: env.OG_IMAGE_PROXY_SECRET}' > "$RUNNER_TEMP/secrets.json"
+          pnpm exec cf deploy --prebuilt --secrets-file "$RUNNER_TEMP/secrets.json"
 
-      - name: Deploy prebuilt artifact to Vercel
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
-
-  rollback-vercel:
-    name: Rollback Vercel Production
-    if: github.event_name == 'workflow_dispatch' && inputs.target == 'vercel-rollback'
+  rollback-cloudflare:
+    name: Rollback Cloudflare Workers
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'cloudflare-rollback'
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - uses: actions/checkout@v7.0.1
+
       - uses: pnpm/action-setup@v6.1.1
 
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: "22"
+          cache: "pnpm"
 
-      - name: Install Vercel CLI
-        run: pnpm add -g vercel
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Rollback production deployment
+      - name: Route all traffic to the previous version
         env:
-          ROLLBACK_URL: ${{ inputs.rollback_url }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          CF_SEND_TELEMETRY: "false"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VERSION_ID: ${{ inputs.rollback_version_id }}
         run: |
-          if [ -z "$ROLLBACK_URL" ]; then
-            echo "rollback_url input is required."
-            exit 1
-          fi
-          vercel rollback "$ROLLBACK_URL" --yes --token="${{ secrets.VERCEL_TOKEN }}"
+          : "${VERSION_ID:?rollback_version_id input is required}"
+          pnpm exec cf workers deployments create --worker anicoy --strategy percentage \
+            --versions "$(jq -nc '[{version_id: env.VERSION_ID, percentage: 100}]')"
 
   supabase-migrations:
     name: Supabase Migrations and Edge Functions
