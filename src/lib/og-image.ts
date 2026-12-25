@@ -102,7 +102,7 @@ function ipv6Groups(address: string): number[] | undefined {
   const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(addr);
   if (dotted) {
     const o = dotted[1].split(".").map(Number);
-    addr = addr.slice(0, -dotted[1].length) + ((o[0] << 8) | o[1]).toString(16) + ":" + ((o[2] << 8) | o[3]).toString(16);
+    addr = `${addr.slice(0, -dotted[1].length)}${((o[0] << 8) | o[1]).toString(16)}:${((o[2] << 8) | o[3]).toString(16)}`;
   }
   const halves = addr.split("::");
   if (halves.length > 2) return undefined;

@@ -65,7 +65,7 @@ export default async function MyPage() {
       }
       avatar={
         avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
+          // biome-ignore lint/performance/noImgElement: 外部アバター画像を Vercel Image Optimization を介さず直接表示するため
           <img
             src={avatarUrl}
             alt={displayName}

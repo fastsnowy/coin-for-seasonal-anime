@@ -14,7 +14,6 @@ type ResultsClientProps = {
     total_coin_value: number | null;
     uu: number | null;
   }[];
-  id: string;
   votedCoins: {
     annict_id: number | null;
     coin_value: number | null;
@@ -24,7 +23,6 @@ type ResultsClientProps = {
 export function ResultsClient({
   animeList,
   coins,
-  id,
   votedCoins,
 }: ResultsClientProps) {
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");

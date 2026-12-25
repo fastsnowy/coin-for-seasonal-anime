@@ -84,9 +84,10 @@ export async function renderResultImage({ seasonLabel, totalCoins, items }: Shar
         {rows.map((item, index) => {
           const thumbnail = thumbnails[index];
           return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 一度だけ描画する静的な画像で並び替えがないため
             <div key={`${index}-${item.title}`} style={{ display: "flex", alignItems: "center", gap: "16px" }}>
               {thumbnail ? (
-                // eslint-disable-next-line @next/next/no-img-element -- Satori で PNG に描画する要素
+                // biome-ignore lint/performance/noImgElement: Satori で PNG に描画する要素
                 <img src={thumbnail} alt="" {...THUMBNAIL} style={{ borderRadius: "8px", objectFit: "cover", backgroundColor: "#27272a" }} />
               ) : (
                 <div

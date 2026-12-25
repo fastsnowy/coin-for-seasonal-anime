@@ -53,7 +53,7 @@ export function Thumbnail({ src, fallbackSrc, alt, ...props }: ThumbnailProps) {
   );
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- Vercel Image Optimization (/_next/image) を介さず直接配信するため
+    // biome-ignore lint/performance/noImgElement: Vercel Image Optimization (/_next/image) を介さず直接配信するため
     <img
       {...props}
       ref={handleHydrationRef}

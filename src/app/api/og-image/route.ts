@@ -38,7 +38,7 @@ export async function GET(request: Request) {
 
     const signal = AbortSignal.timeout(TOTAL_BUDGET_MS);
     const fetched = await fetchPublic(new URL(imageUrl), "image/avif,image/webp,image/*;q=0.8", { signal });
-    if (!fetched || !fetched.res.ok) return notFound();
+    if (!fetched?.res.ok) return notFound();
     const { res } = fetched;
 
     const type = toAllowedImageType(res.headers.get("content-type"));

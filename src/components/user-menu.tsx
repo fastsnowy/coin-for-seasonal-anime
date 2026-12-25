@@ -53,6 +53,7 @@ export function UserMenu() {
   );
   const [state, setState] = useState<MenuUserState>(GUEST_USER_STATE);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 画面遷移のたびにログイン状態を取得し直すため
   useEffect(() => {
     // サーバー側で cookies() を読むと公開ページの静的生成・ISR が無効化されるため、
     // 認証 Cookie が存在する場合のみクライアントからセッションを取得する。

@@ -2,7 +2,7 @@
   "editor.defaultFormatter": "biomejs.biome",
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
+    "source.fixAll.biome": "explicit"
   },
   "debug.javascript.defaultRuntimeExecutable": {
     "pwa-node": "/home/fasmint/.local/share/mise/shims/node"

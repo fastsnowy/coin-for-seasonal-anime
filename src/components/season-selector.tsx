@@ -66,7 +66,7 @@ export default function SeasonSelector({
   const handlePastSeasonSelect = () => {
     onSeasonChange({
       type: "past",
-      year: Number.parseInt(selectedYear),
+      year: Number.parseInt(selectedYear, 10),
       season: selectedSeason,
     });
   };
