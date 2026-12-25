@@ -148,12 +148,6 @@ session_handoff_trusted_origin_only = ael.Invariant("session_handoff_trusted_ori
     rationale = "Prevents another site from planting its own session in a visitor's browser and protects votes already tied to the new domain."
 }
 
-session_handoff_route_without_unit_test = ael.Assumption("session_handoff_route_without_unit_test") {
-    title = "Session handoff route behavior"
-    statement = "The /auth/handoff route enforces its Origin check, resubmission, and existing-session guard; automated tests cover only token parsing and the vercel.json cookie condition."
-    if_broken = "Another site could plant a session, or a legacy session could replace the current one and hide its vote history."
-}
-
 oauth_redirect_trusted_origin_only = ael.Invariant("oauth_redirect_trusted_origin_only") {
     title = "Trusted origin and same-origin redirects"
     statement = "OAuth, OTP, and session handoff redirects build origins exclusively from APP_URL and reject protocol-relative or control-char next paths."
@@ -215,7 +209,6 @@ resubmit_handoff_from_site_origin = ael.Decision("resubmit_handoff_from_site_ori
     }
     motivated_by = [ref.invariant("session_handoff_trusted_origin_only")]
     governs = [ref.component("auth_web").operation("session_handoff")]
-    assumes = [ref.assumption("session_handoff_route_without_unit_test")]
 }
 
 pseudonymize_votes_on_account_deletion = ael.Decision("pseudonymize_votes_on_account_deletion") {
@@ -253,14 +246,22 @@ impl.Bind(ref.component("auth_web").operation("otp_confirm")) {
 
 impl.Bind(ref.component("auth_web").operation("session_handoff")) {
     code = [
-        impl.symbol("POST", file="src/app/auth/handoff/route.ts", purpose="Session handoff route handler"),
+        impl.symbol("POST", file="src/app/auth/handoff/route.ts", purpose="Next.js adapter supplying cookies, Supabase, and redirects to the handoff flow"),
+        impl.symbol("handleSessionHandoff", file="src/lib/session-handoff.ts", purpose="Enforces the Origin check, resubmission, and existing-session guard"),
         impl.symbol("parseSessionCookieValue", file="src/lib/session-handoff.ts", purpose="Extracts tokens from a Supabase session cookie value"),
         impl.file("legacy-domain/handoff.html", purpose="Collects the legacy session cookie and posts it to the new domain"),
         impl.file("vercel.json", purpose="Serves the handoff page to visitors with a session and redirects everyone else"),
     ]
     verified_by = [
         impl.symbol("session_handoff_accepts_only_supabase_session_cookie_values", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_rejects_untrusted_origins", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_redirects_when_the_body_is_not_a_readable_form", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_makes_legacy_domain_posts_resubmit_from_the_site_origin", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_never_overwrites_an_existing_session", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_stores_the_session_and_asks_to_retry_only_on_temporary_failures", file="tests/session-handoff.test.ts"),
         impl.symbol("the_legacy_domain_redirects_everyone_except_visitors_with_a_session", file="tests/session-handoff.test.ts"),
+        impl.symbol("the_legacy_domain_sends_security_and_no_store_headers_on_every_path", file="tests/session-handoff.test.ts"),
+        impl.symbol("the_legacy_page_restores_the_session_cookie_like_supabase_ssr", file="tests/session-handoff.test.ts"),
         impl.symbol("oauth_next_paths_stay_on_the_same_origin", file="tests/security.test.ts"),
     ]
 }
@@ -268,6 +269,11 @@ impl.Bind(ref.component("auth_web").operation("session_handoff")) {
 impl.Bind(ref.invariant("session_handoff_trusted_origin_only")) {
     verified_by = [
         impl.symbol("session_handoff_accepts_only_supabase_session_cookie_values", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_rejects_untrusted_origins", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_redirects_when_the_body_is_not_a_readable_form", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_makes_legacy_domain_posts_resubmit_from_the_site_origin", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_never_overwrites_an_existing_session", file="tests/session-handoff.test.ts"),
+        impl.symbol("session_handoff_stores_the_session_and_asks_to_retry_only_on_temporary_failures", file="tests/session-handoff.test.ts"),
     ]
 }
 

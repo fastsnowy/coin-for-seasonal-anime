@@ -198,23 +198,24 @@ export async function fetchPublic(
 ): Promise<{ res: Response; url: URL } | undefined> {
   let current = startUrl;
   let userAgent = USER_AGENT;
-  for (let i = 0; i <= MAX_REDIRECTS; i++) {
-    if (!(await isPublicHttpUrl(current))) return undefined;
-    const res = await fetch(current, {
+  const request = () =>
+    fetch(current, {
       redirect: "manual",
       headers: { "user-agent": userAgent, accept, "accept-language": "ja,en;q=0.8" },
       signal: AbortSignal.any([AbortSignal.timeout(FETCH_TIMEOUT_MS), ...(init.signal ? [init.signal] : [])]),
     });
+  for (let i = 0; i <= MAX_REDIRECTS; i++) {
+    if (!(await isPublicHttpUrl(current))) return undefined;
+    let res = await request();
+    if (res.status === 403 && userAgent === USER_AGENT) {
+      await res.body?.cancel().catch(() => undefined);
+      userAgent = BROWSER_USER_AGENT;
+      res = await request();
+    }
     const location = res.headers.get("location");
     if (res.status >= 300 && res.status < 400 && location) {
       await res.body?.cancel().catch(() => undefined);
       current = new URL(location, current);
-      continue;
-    }
-    if (res.status === 403 && userAgent === USER_AGENT) {
-      await res.body?.cancel().catch(() => undefined);
-      userAgent = BROWSER_USER_AGENT;
-      i--;
       continue;
     }
     return { res, url: current };

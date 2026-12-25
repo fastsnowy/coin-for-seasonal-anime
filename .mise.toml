@@ -1,5 +1,5 @@
 [tools]
-node = "22"
+node = "22.24"
 pnpm = "12.22.0"
 supabase = "latest"
 

@@ -11,23 +11,39 @@
 <script>
 const newOrigin = "https://anicoy.party";
 const retrySeconds = 600;
-const path = location.pathname + location.search;
+const path = location.pathname + location.search + location.hash;
 
-const parts = document.cookie.split("; ").flatMap((entry) => {
+const cookies = [];
+const valuesByBaseName = new Map();
+for (const entry of document.cookie.split("; ")) {
   const separator = entry.indexOf("=");
+  if (separator <= 0) continue;
   const name = entry.slice(0, separator);
-  const match = /^sb-.+-auth-token(?:\.(\d+))?$/.exec(name);
-  return match ? [{ name, value: entry.slice(separator + 1), index: match[1] }] : [];
-});
-const whole = parts.find((part) => part.index === undefined);
-const session = whole
-  ? whole.value
-  : parts.sort((a, b) => a.index - b.index).map((part) => part.value).join("");
+  const value = entry.slice(separator + 1);
+  const match = /^(sb-[^=;]+-auth-token)(?:\.(\d+))?$/.exec(name);
+  if (!match) continue;
+  const [, baseName, index = "whole"] = match;
+  cookies.push({ name, value });
+  const values = valuesByBaseName.get(baseName) ?? new Map();
+  if (!values.has(index)) values.set(index, value);
+  valuesByBaseName.set(baseName, values);
+}
+
+// @supabase/ssr の combineChunks と同じ規則で値を復元する
+function combine(values) {
+  if (values.get("whole")) return values.get("whole");
+  let combined = "";
+  for (let i = 0; values.get(String(i)); i++) combined += values.get(String(i));
+  return combined;
+}
+const sessions = [...valuesByBaseName.values()].map(combine).filter(Boolean);
+const session = sessions.find((value) => value.startsWith("base64-")) ?? sessions[0];
 
 if (session) {
   // 送信に失敗しても再試行できるよう、すぐには消さず短時間で失効させる
-  for (const { name, value } of parts) {
-    document.cookie = `${name}=${value}; path=/; max-age=${retrySeconds}; samesite=lax`;
+  const secure = location.protocol === "https:" ? "; secure" : "";
+  for (const { name, value } of cookies) {
+    document.cookie = `${name}=${value}; path=/; max-age=${retrySeconds}; samesite=lax${secure}`;
   }
   const form = document.createElement("form");
   form.method = "post";

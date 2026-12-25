@@ -41,4 +41,6 @@ pnpm dev
 
 開発サーバーは本番と同じ Workers ランタイムで動きます。`pnpm build` と `pnpm start` は本番モードになり、接続先の `coins_prod` テーブルを使うため、`.env.local` にはローカルか開発用の Supabase を設定してください。
 
+本番モードでは `APP_URL` も `https://anicoy.party` に固定され、`https:` 以外のオリジンは拒否されます。ログイン後のリダイレクト先が本番になるため、OAuth と認証コールバックの確認には `pnpm dev`（`http://localhost:3000`）を使ってください。
+
 動作確認には `pnpm test` と `pnpm typecheck` を使います。既存の Supabase 環境へ変更を反映する手順は[移行ガイド](../SUPABASE_MIGRATION.md)を参照してください。

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import dns from "node:dns/promises";
+import { syncBuiltinESMExports } from "node:module";
 import { test } from "node:test";
 import { GET_ANIME_DETAILS, GET_ANIME_DETAILS_BY_IDS } from "../src/gql/index";
 import { sanitizeNextPath, redirectUrlWithAuthToast } from "../src/lib/auth-redirect";
@@ -199,4 +201,40 @@ test("OGP fetch failures are classified so only definitive results get cached", 
   assert.equal(og.isOgFailureCached("https://s0.example/"), false);
   assert.equal(og.isOgFailureCached("https://s599.example/"), true);
   og.clearOgFailures();
+});
+
+test("public fetch re-checks every redirect target before requesting it", async (t) => {
+  const { fetchPublic } = await import("../src/lib/og-image");
+  const start = "http://93.184.216.34/";
+  for (const target of ["http://127.0.0.1/", "http://169.254.169.254/", "https://93.184.216.34:8443/"]) {
+    const requested: string[] = [];
+    const fetchMock = t.mock.method(globalThis, "fetch", async (url: URL) => {
+      requested.push(url.href);
+      return new Response(null, { status: 302, headers: { location: target } });
+    });
+    try {
+      assert.equal(await fetchPublic(new URL(start), "*/*"), undefined, target);
+      assert.deepEqual(requested, [start], target);
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+});
+
+test("public fetch retries a 403 without resolving the same host again", async (t) => {
+  const { fetchPublic } = await import("../src/lib/og-image");
+  const lookupMock = t.mock.method(dns, "lookup", async () => [{ address: "93.184.216.34", family: 4 }]);
+  syncBuiltinESMExports();
+  const statuses = [403, 200];
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: statuses.shift() }));
+  try {
+    const fetched = await fetchPublic(new URL("https://site.example/"), "*/*");
+    assert.equal(fetched?.res.status, 200);
+    assert.equal(fetchMock.mock.callCount(), 2);
+    assert.equal(lookupMock.mock.callCount(), 1);
+  } finally {
+    fetchMock.mock.restore();
+    lookupMock.mock.restore();
+    syncBuiltinESMExports();
+  }
 });

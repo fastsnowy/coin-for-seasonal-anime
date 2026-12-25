@@ -234,6 +234,7 @@ impl.Bind(ref.component("og_proxy").operation("fetch_og_image_url")) {
     verified_by = [
         impl.symbol("ogp_image_extraction_handles_real_world_meta_variations", file="tests/security.test.ts"),
         impl.symbol("ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses", file="tests/security.test.ts"),
+        impl.symbol("public_fetch_re_checks_every_redirect_target_before_requesting_it", file="tests/security.test.ts"),
         impl.symbol("ogp_fetch_failures_are_classified_so_only_definitive_results_get_cached", file="tests/security.test.ts"),
     ]
 }
@@ -263,6 +264,7 @@ impl.Bind(ref.component("og_proxy").operation("sign_image_proxy_path")) {
 impl.Bind(ref.invariant("ssrf_private_network_isolation")) {
     verified_by = [
         impl.symbol("ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses", file="tests/security.test.ts"),
+        impl.symbol("public_fetch_re_checks_every_redirect_target_before_requesting_it", file="tests/security.test.ts"),
     ]
 }
 

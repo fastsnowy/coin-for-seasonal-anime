@@ -260,7 +260,7 @@ impl.Bind(ref.component("auth_web")) {
         impl.glob("src/lib/auth-actions.ts", "Server actions for Annict OAuth login, link, sign-out, and account deletion"),
         impl.glob("src/lib/auth-redirect.ts", "Same-origin path sanitization and auth toast URL builders"),
         impl.glob("src/lib/site-origin.ts", "Trusted deployment origin resolution from environment variables"),
-        impl.glob("src/lib/session-handoff.ts", "Supabase session cookie value parser for the legacy-domain handoff"),
+        impl.glob("src/lib/session-handoff.ts", "Session cookie value parser and request flow for the legacy-domain handoff"),
         impl.glob("src/app/auth/**", "OAuth callback, email OTP confirmation, and session handoff route handlers"),
         impl.glob("src/app/api/annict-userinfo/**", "GoTrue userinfo adapter minimizing Annict profile fields"),
     ]
