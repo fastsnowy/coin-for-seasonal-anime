@@ -1,6 +1,6 @@
 # デプロイ
 
-`https://anicoy.party` は Cloudflare Workers で配信します。`main` の CI が成功すると、`.github/workflows/cd.yml` が `cf` CLI でビルドとデプロイを行います。Vercel は `vercel.json` に従い、旧 URL を同じパスの `https://anicoy.party` へ転送するだけです。
+`https://anicoy.party` は Cloudflare Workers で配信します。`main` へ push すると、Cloudflare の Workers Builds が `cf` CLI でビルドとデプロイを行います。GitHub Actions の CI の結果は待たないため、CI が成功した PR だけをマージします。Vercel は `vercel.json` に従い、旧 URL を同じパスの `https://anicoy.party` へ転送するだけです。
 
 Worker 名、独自ドメイン、環境変数、R2、Durable Objects は `cloudflare.config.ts` で管理します。DNS レコード、証明書、R2 バケットは初回デプロイ時に作成されます。
 
@@ -8,18 +8,26 @@ Worker 名、独自ドメイン、環境変数、R2、Durable Objects は `cloud
 
 Workers Paid（月額 5 ドル〜）を使います。Free は 1 リクエストあたり CPU 10ms、外部リクエスト 50 件が上限で、共有画像の生成と、公式サイト画像を多数取得するシーズンページが上限を超えるためです。
 
-## GitHub の設定
+## Workers Builds の設定
 
-`production` environment に設定します。
+Cloudflare ダッシュボードの Workers & Pages → `anicoy` → Settings → Build で、このリポジトリを接続します。
 
-| 種類 | 名前 | 内容 |
-| --- | --- | --- |
-| Variable | `NEXT_PUBLIC_SUPABASE_URL` | 本番 Supabase の URL |
-| Variable | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 本番 Supabase の公開キー |
-| Secret | `CLOUDFLARE_API_TOKEN` | Workers、R2、対象ゾーンの DNS とルートを編集できるトークン |
-| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID |
-| Secret | `ANNICT_TOKEN` | Annict の個人用アクセストークン |
-| Secret | `OG_IMAGE_PROXY_SECRET` | 画像プロキシの署名鍵（十分に長いランダム文字列） |
+| 項目 | 値 |
+| --- | --- |
+| Git branch | `main` |
+| Build command | `pnpm build` |
+| Deploy command | `pnpm exec cf deploy --prebuilt` |
+| Preview builds | 無効 |
+
+Build variables and secrets に次を設定します。
+
+| 名前 | 内容 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | 本番 Supabase の URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 本番 Supabase の公開キー |
+| `NODE_VERSION` | `22` |
+
+`ANNICT_TOKEN` と `OG_IMAGE_PROXY_SECRET`（十分に長いランダム文字列）は Worker の Settings → Variables and Secrets で管理します。`--secrets-file` なしのデプロイでは、登録済みの値が引き継がれます。
 
 ## Vercel からの切り替え
 
@@ -59,4 +67,10 @@ Cookie はドメインをまたいで使えないため、旧 URL を開いた�
 
 ## ロールバック
 
-`pnpm exec cf workers versions list --worker anicoy` で戻したいバージョン ID を調べ、CD ワークフローを `cloudflare-rollback` で手動実行します。
+戻したいバージョン ID を調べ、そのバージョンへ全トラフィックを向けます。
+
+```bash
+pnpm exec cf workers versions list --worker anicoy
+pnpm exec cf workers deployments create --worker anicoy --strategy percentage \
+  --versions '[{"version_id":"<バージョン ID>","percentage":100}]'
+```
