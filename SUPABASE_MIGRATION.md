@@ -51,7 +51,7 @@ mise run gen-schema-local
 対象 Supabase プロジェクトにログイン・リンク済みであることを確認し、差分を反映します。
 
 ```bash
-pnpm dlx supabase db push
+pnpm dlx supabase db push --remote
 ```
 
 必要に応じて適用後に型を再生成します。
@@ -84,10 +84,10 @@ SQL全体をトランザクション内で実行するため、失敗時は権�
 本番適用は、対象プロジェクトと未適用SQLを確認してから行ってください。
 
 ```bash
-pnpm dlx supabase migration list
-pnpm dlx supabase db push --dry-run
+pnpm dlx supabase migration list --remote
+pnpm dlx supabase db push --remote --dry-run
 # 未適用SQLを確認した後
-pnpm dlx supabase db push
+pnpm dlx supabase db push --remote
 ```
 
 `db push` は今回の1ファイルだけでなく、未適用のマイグレーションを適用します。
@@ -136,10 +136,19 @@ Supabaseのリダイレクト許可リストにも `/auth/callback` を登録し
 
 `20261227000000_add_save_vote.sql` は投票を保存する関数を追加するだけで、既存の投票や権限は変更しません。適用後も、以前のアプリはそのまま動きます。
 
-**アプリのデプロイ前に** 適用してください。新しいアプリは関数がないと投票を保存できません。`main` へのマージで本番に反映されるため、マージ前にこのブランチで GitHub Actions の CD を実行します。
+**アプリのデプロイ前に** 適用してください。新しいアプリは関数がないと投票を保存できません。`main` へのマージで本番に反映されるため、マージ前にこのブランチで実行します。
 
 ```bash
-gh workflow run cd.yml --ref <ブランチ> -f target=supabase-dry-run
-# 未適用の SQL が上記の1ファイルだけであることを確認した後
-gh workflow run cd.yml --ref <ブランチ> -f target=supabase-deploy
+pnpm exec supabase login
+pnpm exec supabase link --project-ref <プロジェクトID>
+pnpm exec supabase migration list --remote
+pnpm exec supabase db push --remote --dry-run
+# 適用予定が 20261227000000_add_save_vote.sql だけであることを確認した後
+pnpm exec supabase db push --remote
 ```
+
+Supabase CLI 3 の `db push` と `migration list` は、`--remote` を付けないとローカルの DB が対象になります。
+
+適用予定にほかのファイルがある場合は実行しないでください。過去の SQL を SQL Editor で適用し、履歴に記録されていない可能性があります。`20260328000002_fix_coin_value_constraint.sql` は範囲外のコインを持つ行を削除します。
+
+GitHub Actions の CD から適用する場合は、リポジトリの Secrets に `SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF` を登録します。

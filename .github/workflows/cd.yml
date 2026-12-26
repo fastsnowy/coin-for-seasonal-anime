@@ -43,8 +43,8 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          supabase migration list
-          supabase db push --dry-run
+          supabase migration list --remote
+          supabase db push --remote --dry-run
 
       - name: Push migrations and deploy delete-user Edge Function
         if: inputs.target == 'supabase-deploy'
@@ -52,5 +52,5 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          supabase db push
+          supabase db push --remote --yes
           supabase functions deploy delete-user
