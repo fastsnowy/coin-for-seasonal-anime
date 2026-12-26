@@ -31,14 +31,6 @@ export type SeasonSummary = {
   sharePct: number;
 };
 
-export type WorkSummary = {
-  annictId: number;
-  totalCoins: number;
-  voteCount: number;
-  latestSeason: string;
-  latestSeasonLabel: string;
-};
-
 export type VoteOverviewStats = {
   totalVotes: number;
   seasonCount: number;
@@ -49,7 +41,6 @@ export type VoteOverviewStats = {
   avgWorksPerVote: number;
   latestSeasonLabel: string | null;
   seasonSummaries: SeasonSummary[];
-  topWorks: WorkSummary[];
 };
 
 const SEASON_ORDER: Record<Season, number> = {
@@ -120,10 +111,7 @@ export function collectVoteAnnictIds(groups: VoteGroup[]): number[] {
   );
 }
 
-export function summarizeVoteHistory(
-  groups: VoteGroup[],
-  topWorkLimit = 5,
-): VoteOverviewStats {
+export function summarizeVoteHistory(groups: VoteGroup[]): VoteOverviewStats {
   let totalCoins = 0;
   let totalEntryCount = 0;
   const uniqueWorks = new Set<number>();
@@ -138,8 +126,6 @@ export function summarizeVoteHistory(
       totalCoins: number;
     }
   >();
-
-  const workAcc = new Map<number, WorkSummary>();
 
   for (const group of groups) {
     totalCoins += group.totalCoins;
@@ -162,20 +148,6 @@ export function summarizeVoteHistory(
     for (const item of group.items) {
       uniqueWorks.add(item.annictId);
       seasonEntry.works.add(item.annictId);
-
-      const existingWork = workAcc.get(item.annictId);
-      if (!existingWork) {
-        workAcc.set(item.annictId, {
-          annictId: item.annictId,
-          totalCoins: item.coinValue,
-          voteCount: 1,
-          latestSeason: group.season,
-          latestSeasonLabel: group.seasonLabel,
-        });
-      } else {
-        existingWork.totalCoins += item.coinValue;
-        existingWork.voteCount += 1;
-      }
     }
   }
 
@@ -190,10 +162,6 @@ export function summarizeVoteHistory(
       sharePct:
         totalCoins > 0 ? Math.round((entry.totalCoins / totalCoins) * 100) : 0,
     }));
-
-  const topWorks = Array.from(workAcc.values())
-    .sort((a, b) => b.totalCoins - a.totalCoins || b.voteCount - a.voteCount)
-    .slice(0, topWorkLimit);
 
   const totalVotes = groups.length;
   const avgCoinsPerVote = totalVotes > 0 ? Math.round(totalCoins / totalVotes) : 0;
@@ -210,7 +178,6 @@ export function summarizeVoteHistory(
     avgWorksPerVote,
     latestSeasonLabel: groups[0]?.seasonLabel ?? null,
     seasonSummaries,
-    topWorks,
   };
 }
 

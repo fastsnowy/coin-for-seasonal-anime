@@ -64,7 +64,7 @@ export function VoteHistoryBrowser({
   );
 
   return (
-    <section className="mt-8" aria-label="投票履歴一覧">
+    <section aria-label="投票履歴一覧">
       <div className="flex items-center gap-4 overflow-x-auto border-b border-border hide-scrollbar">
         <FilterTab
           active={effectiveSeason === "all"}
@@ -129,11 +129,7 @@ export function VoteHistoryBrowser({
         </div>
       </div>
 
-      <VoteHistoryList
-        groups={filteredGroups}
-        animeById={animeById}
-        showDeleteAction
-      />
+      <VoteHistoryList groups={filteredGroups} animeById={animeById} />
     </section>
   );
 }

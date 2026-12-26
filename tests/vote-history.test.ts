@@ -101,7 +101,7 @@ test("collectVoteAnnictIds collects all unique non-null anime IDs across all gro
   assert.deepEqual(collectVoteAnnictIds(groups), [1, 2, 3, 4, 5]);
 });
 
-test("summarizeVoteHistory computes totals, season breakdown order, and top works", () => {
+test("summarizeVoteHistory computes totals and season breakdown order", () => {
   const groups = groupVotes([
     {
       created_id: "v3",
@@ -133,7 +133,7 @@ test("summarizeVoteHistory computes totals, season breakdown order, and top work
     },
   ]);
 
-  const stats = summarizeVoteHistory(groups, 2);
+  const stats = summarizeVoteHistory(groups);
   assert.equal(stats.totalVotes, 3);
   assert.equal(stats.seasonCount, 3);
   assert.equal(stats.uniqueWorkCount, 3);
@@ -148,14 +148,6 @@ test("summarizeVoteHistory computes totals, season breakdown order, and top work
     ["2026-autumn", "2026-summer", "2026-winter"],
   );
   assert.equal(stats.seasonSummaries[0].sharePct, 60);
-
-  assert.deepEqual(
-    stats.topWorks.map((w) => ({ id: w.annictId, coins: w.totalCoins, count: w.voteCount })),
-    [
-      { id: 20, coins: 50, count: 2 },
-      { id: 10, coins: 40, count: 1 },
-    ],
-  );
 });
 
 test("summarizeVoteHistory handles empty history", () => {
@@ -166,7 +158,6 @@ test("summarizeVoteHistory handles empty history", () => {
   assert.equal(stats.totalCoins, 0);
   assert.equal(stats.latestSeasonLabel, null);
   assert.deepEqual(stats.seasonSummaries, []);
-  assert.deepEqual(stats.topWorks, []);
 });
 
 test("formatSeasonLabel and user metadata helpers normalize values", () => {

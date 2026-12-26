@@ -7,7 +7,6 @@ import {
   summarizeVoteHistory,
 } from "@/components/vote-history-model";
 import { VotePageShell } from "@/components/vote-page-shell";
-import { VoteSummaryStrip } from "@/components/vote-summary-strip";
 import { siteName } from "@/config/constant";
 import { DB_TABLES } from "@/config/database";
 import { getAnimeMapByIds } from "@/lib/anime-data";
@@ -67,7 +66,7 @@ export default async function MyVotesPage() {
     .order("created_at", { ascending: false });
 
   const voteGroups = groupVotes(votes ?? []);
-  const stats = summarizeVoteHistory(voteGroups);
+  const { seasonSummaries } = summarizeVoteHistory(voteGroups);
   const animeById = await getAnimeMapByIds(collectVoteAnnictIds(voteGroups));
 
   const breadcrumbItems = isLinkedAccount
@@ -103,10 +102,8 @@ export default async function MyVotesPage() {
         </>
       }
     >
-      <VoteSummaryStrip stats={stats} />
-
       {voteGroups.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center justify-center gap-4 border-y border-border py-16 text-center">
+        <div className="flex flex-col items-center justify-center gap-4 border-y border-border py-16 text-center">
           <History
             className="h-9 w-9 text-muted-foreground/40"
             aria-hidden="true"
@@ -128,7 +125,7 @@ export default async function MyVotesPage() {
       ) : (
         <VoteHistoryBrowser
           groups={voteGroups}
-          seasonSummaries={stats.seasonSummaries}
+          seasonSummaries={seasonSummaries}
           animeById={animeById}
         />
       )}

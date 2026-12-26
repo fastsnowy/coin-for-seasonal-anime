@@ -16,11 +16,9 @@ const DEFAULT_VISIBLE_WORKS = 6;
 export function VoteHistoryList({
   groups,
   animeById,
-  showDeleteAction = false,
 }: {
   groups: VoteGroup[];
   animeById: Record<number, Anime>;
-  showDeleteAction?: boolean;
 }) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
 
@@ -94,9 +92,7 @@ export function VoteHistoryList({
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
 
-                {showDeleteAction && (
-                  <VoteCardActions createdId={group.createdId} />
-                )}
+                <VoteCardActions createdId={group.createdId} />
               </div>
             </div>
 
