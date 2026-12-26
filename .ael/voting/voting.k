@@ -44,7 +44,7 @@ security.Bind(ref.component("voting").state("coins_ledger")) {
 
 create_vote = ael.Operation(ref.component("voting"), "create_vote") {
     title = "Create seasonal vote group"
-    statement = "Validates vote input with Zod, obtains or lazily provisions an anonymous Supabase user, generates UUID/delete_id, and inserts coin rows."
+    statement = "Validates vote input with Zod, requires the Supabase user session prepared by the browser, generates UUID/delete_id, and inserts coin rows."
     interface = ref.interface("vote_server_actions")
     writes = [ref.component("voting").state("coins_ledger")]
     effects = ["io"]
@@ -52,12 +52,11 @@ create_vote = ael.Operation(ref.component("voting"), "create_vote") {
         "Input satisfies createVoteInputSchema (valid YYYY-season, 1..500 unique annict_id items, coin_value 1..100).",
     ]
     post = [
-        "Provisions an anonymous Supabase session via signInAnonymously when the caller has no active user session.",
         "Inserts one row per voted anime sharing a fresh crypto.randomUUID() created_id and CSPRNG delete_id.",
     ]
     errors = {
         "ValidationError": "Throws 'Failed to create vote data' before touching Supabase.",
-        "AuthenticationError": "Throws 'Authentication required' when both getUser() and signInAnonymously() fail to yield a user.",
+        "AuthenticationError": "Throws 'Authentication required' when getUser() does not yield a user.",
         "InsertError": "Throws 'Failed to insert vote data' without leaking raw database errors.",
     }
     satisfies = [ref.requirement("seasonal_coin_voting"), ref.requirement("public_result_sharing")]
@@ -107,10 +106,13 @@ security.Bind(ref.component("voting").operation("delete_vote")) {
 
 submit_vote_ui = ael.Operation(ref.component("feature_ui"), "submit_vote_ui") {
     title = "Confirm and submit vote"
-    statement = "Locks double-submission in VoteConfirm and forwards Jotai coin allocations to createVoteAction."
+    statement = "Locks double-submission in VoteConfirm, prepares a Supabase session in the browser, and forwards Jotai coin allocations to createVoteAction."
     calls = [ref.component("voting").operation("create_vote")]
     effects = ["io"]
-    post = ["Clears draft Jotai atoms and navigates to /results?id=<resultId> upon success."]
+    post = [
+        "Provisions an anonymous Supabase session via ensureVoterSession when the browser has no valid user session.",
+        "Clears draft Jotai atoms and navigates to /results?id=<resultId> upon success.",
+    ]
 }
 
 max_coins_per_anime = ael.Measure("max_coins_per_anime") {

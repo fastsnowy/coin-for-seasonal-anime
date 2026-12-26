@@ -9,3 +9,9 @@
 | Annict GraphQL API | シーズン別の作品情報の取得 |
 | Cloudflare Workers、R2、Durable Objects | Web アプリのホスティング、ISR キャッシュ |
 | Vercel | 旧 URL から `https://anicoy.party` への転送とセッションの引き継ぎ |
+
+## 匿名ログイン
+
+匿名ユーザーは、初回の投票時にブラウザから Supabase Auth を直接呼び出して作成します。Supabase の匿名ログインの回数制限は IP アドレスごとのため、サーバーから呼び出すと Workers の IP アドレスに集約され、全利用者で上限を共有してしまうためです。
+
+通信障害などで既存のセッションを確認できない場合は、投票履歴を失わないよう新しい匿名ユーザーを作成せず、投票をエラーにします。

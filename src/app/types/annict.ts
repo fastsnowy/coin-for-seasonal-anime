@@ -5,7 +5,7 @@ export type AnnictWork = {
   title: string;
   twitterUsername: string;
   watchersCount: number;
-  media: "TV" | "OVA" | "MOVIE" | "WEB";
+  media: "TV" | "OVA" | "MOVIE" | "WEB" | "OTHER";
   image: {
     __typename: "WorkImage";
     recommendedImageUrl: string;

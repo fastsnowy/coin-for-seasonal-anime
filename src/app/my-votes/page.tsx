@@ -59,14 +59,18 @@ export default async function MyVotesPage() {
 
   const supabase = await createSupabaseServerClient();
 
-  const { data: votes } = await supabase
+  const { data: votes, error } = await supabase
     .from(DB_TABLES.COINS)
     .select("created_id, season, coin_value, annict_id, created_at")
     .eq("user_id", user.id)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
+  if (error) {
+    console.error("Failed to fetch vote history:", error.code);
+    throw new Error("Failed to fetch vote history");
+  }
 
-  const voteGroups = groupVotes(votes ?? []);
+  const voteGroups = groupVotes(votes);
   const stats = summarizeVoteHistory(voteGroups);
   const animeById = await getAnimeMapByIds(collectVoteAnnictIds(voteGroups));
 

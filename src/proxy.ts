@@ -4,7 +4,7 @@ import { hasSupabaseAuthCookie } from "@/lib/supabase/cookies";
 
 export async function proxy(request: NextRequest) {
   // 未認証の閲覧リクエストでは Supabase へ問い合わせず、匿名セッションも作成しない。
-  // 匿名ユーザーは投票送信時 (createVoteAction) に必要になってから作成する。
+  // 匿名ユーザーは投票送信時に必要になってからブラウザ側で作成する。
   if (!hasSupabaseAuthCookie(request.cookies.getAll())) {
     return NextResponse.next({ request });
   }

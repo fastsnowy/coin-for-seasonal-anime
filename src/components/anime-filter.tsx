@@ -17,6 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import type { MediaType, SortOrder, SortType } from "@/lib/anime-list";
 import { cn } from "@/lib/utils";
 import {
   ArrowDown,
@@ -25,16 +26,13 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
-export type MediaType = "all" | "TV" | "OVA" | "MOVIE" | "WEB" | "OTHER";
-export type SortType = "coins" | "watchers" | "title";
-
 interface AnimeFilterProps {
   mediaType: MediaType;
   sortBy: SortType;
-  sortOrder: "asc" | "desc";
+  sortOrder: SortOrder;
   onMediaTypeChange: (value: MediaType) => void;
   onSortChange: (value: SortType) => void;
-  onSortOrderChange: (value: "asc" | "desc") => void;
+  onSortOrderChange: (value: SortOrder) => void;
   activeFilterCount: number;
 }
 
@@ -65,7 +63,6 @@ export function AnimeFilter({
   const resetFilters = () => {
     onMediaTypeChange("all");
     onSortChange("coins");
-    onSortOrderChange("desc");
   };
 
   return (
