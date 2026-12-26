@@ -102,11 +102,11 @@ export function AnimeSelector({ season, animeList }: { season: string; animeList
 
             {savedVote && selectCount === 0 && !isSubmitting && (
               <p className="min-w-0 text-xs text-muted-foreground">
-                取り消すには
+                取り消しは
                 <Link href="/my-votes" prefetch={false} className="underline underline-offset-4">
                   投票履歴
                 </Link>
-                から削除してください
+                から
               </p>
             )}
 
