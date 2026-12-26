@@ -17,7 +17,8 @@ Cloudflare ダッシュボードの Workers & Pages → `anicoy` → Settings �
 | Git branch | `main` |
 | Build command | `pnpm build` |
 | Deploy command | `pnpm exec cf deploy --prebuilt` |
-| Preview builds | 無効 |
+| Preview builds | 有効 |
+| Preview command | `pnpm exec cf previews deploy` |
 
 Build variables and secrets に次を設定します。
 
@@ -28,6 +29,19 @@ Build variables and secrets に次を設定します。
 | `NODE_VERSION` | `22` |
 
 `ANNICT_TOKEN` と `OG_IMAGE_PROXY_SECRET`（十分に長いランダム文字列）は Worker の Settings → Variables and Secrets で管理します。`--secrets-file` なしのデプロイでは、登録済みの値が引き継がれます。
+
+## プレビュー環境
+
+`main` 以外のブランチへ push すると、Worker Previews がブランチごとの環境を作り、`workers.dev` の URL を PR にコメントします。表示と匿名投票の確認に使います。
+
+シークレットは本番から引き継がれません。Worker の Settings → Variables and Secrets で **Previews Base** を選び、`ANNICT_TOKEN` と `OG_IMAGE_PROXY_SECRET` を登録します。変更は、その後に作られるプレビューにだけ反映されます。`OG_IMAGE_PROXY_SECRET` は本番と別の値にします。
+
+本番との違いは次のとおりです。
+
+- 投票の読み書きには `coins_dev` を使う。Supabase のプロジェクトは本番と共通のため、匿名ユーザーは本番の利用者一覧に追加される。
+- 応答キャッシュ（R2 と Durable Object）を使わない。名前で指定した Durable Object はプレビューからでも本番のものにつながり、本番のキャッシュを書き換えるおそれがあるため。
+- `APP_URL` は本番のまま。ログインすると `https://anicoy.party` へ移動するため、ログインは `pnpm dev` で確認する。
+- URL は公開される。閲覧者を限定する場合は Cloudflare Access を設定する。
 
 ## Vercel からの切り替え
 
