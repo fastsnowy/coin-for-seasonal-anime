@@ -1,5 +1,6 @@
 "use server";
 import { DB_TABLES } from "@/config/database";
+import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "./supabaseClient";
 import { voteGroupIdSchema } from "./vote-input";
 
@@ -48,5 +49,6 @@ export const handleDeleteVote = async (createdId: unknown) => {
     return false;
   }
 
+  revalidatePath(`/results/${parsedId.data}`);
   return true;
 };

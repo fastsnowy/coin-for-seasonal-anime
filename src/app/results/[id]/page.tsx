@@ -1,4 +1,5 @@
 import { RESULT_IMAGE_SIZE } from "@/app/api/og/results/image";
+import { resultImagePath } from "@/app/api/og/results/summary";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { ResultsClient } from "@/components/results-client";
 import { ShareButtons } from "@/components/share-buttons";
@@ -19,8 +20,6 @@ export const revalidate = 360;
 export function generateStaticParams() {
   return [];
 }
-
-const resultImagePath = (id: string) => `/api/og/results?id=${encodeURIComponent(id)}`;
 
 const getPublicVotesByGroupId = cache(async (rawId: string) => {
   const parsed = voteGroupIdSchema.safeParse(rawId);
@@ -53,7 +52,7 @@ export async function generateMetadata({
   );
   const title = `${toSeasonLabel(data[0]?.season)}に合計${totalCoins}枚のコインを賭けました！`;
   const image = {
-    url: resultImagePath(validId),
+    url: resultImagePath(validId, data),
     width: RESULT_IMAGE_SIZE.width,
     height: RESULT_IMAGE_SIZE.height,
     alt: title,
@@ -190,7 +189,7 @@ export default async function ResultDetailPage({
                 この結果をシェアする
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
-                <ShareButtons shareText={shareText} imageUrl={resultImagePath(validId)} />
+                <ShareButtons shareText={shareText} imageUrl={resultImagePath(validId, data)} />
               </div>
             </div>
           </div>

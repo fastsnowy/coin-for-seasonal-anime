@@ -43,8 +43,8 @@ security.Label(ref.component("voting").state("coins_ledger")) {
 }
 
 create_vote = ael.Operation(ref.component("voting"), "create_vote") {
-    title = "Create seasonal vote group"
-    statement = "Validates vote input with Zod, requires the Supabase user session prepared by the browser, generates UUID/delete_id, and inserts coin rows."
+    title = "Save the seasonal vote"
+    statement = "Validates vote input with Zod, requires the Supabase user session prepared by the browser, and creates or replaces the caller's single vote for the season through save_vote_*."
     interface = ref.interface("vote_server_actions")
     writes = [ref.component("voting").state("coins_ledger")]
     effects = ["io"]
@@ -52,12 +52,14 @@ create_vote = ael.Operation(ref.component("voting"), "create_vote") {
         "Input satisfies createVoteInputSchema (valid YYYY-season, 1..500 unique annict_id items, coin_value 1..100).",
     ]
     post = [
-        "Inserts one row per voted anime sharing a fresh crypto.randomUUID() created_id and CSPRNG delete_id.",
+        "The caller has exactly one non-deleted vote group for the season, holding one row per voted anime.",
+        "Updating keeps the group's created_id, so the shared result URL stays valid.",
     ]
     errors = {
         "ValidationError": "Throws 'Failed to create vote data' before touching Supabase.",
         "AuthenticationError": "Throws 'Authentication required' when getUser() does not yield a user.",
-        "InsertError": "Throws 'Failed to insert vote data' without leaking raw database errors.",
+        "conflict": "Returned when the caller's current vote is not the one being edited; nothing is written.",
+        "SaveError": "Throws 'Failed to save vote data' without leaking raw database errors.",
     }
     satisfies = [ref.requirement("seasonal_coin_voting"), ref.requirement("public_result_sharing")]
     preserves = [
@@ -106,7 +108,7 @@ security.Label(ref.component("voting").operation("delete_vote")) {
 
 submit_vote_ui = ael.Operation(ref.component("feature_ui"), "submit_vote_ui") {
     title = "Confirm and submit vote"
-    statement = "Locks double-submission in VoteConfirm, prepares a Supabase session in the browser, and forwards Jotai coin allocations to createVoteAction."
+    statement = "Locks double-submission in VoteConfirm, prepares a Supabase session in the browser, and forwards Jotai coin allocations and the edited vote ID to createVoteAction."
     calls = [ref.component("voting").operation("create_vote")]
     effects = ["io"]
     post = [
@@ -188,12 +190,13 @@ column_grants_and_public_views_over_rls_select_all = ael.Decision("column_grants
 
 impl.Bind(ref.component("voting").operation("create_vote")) {
     code = [
-        impl.symbol("createVoteAction", file="src/lib/vote-create-action.ts", purpose="Server action validating input, checking auth, and inserting coin rows"),
+        impl.symbol("createVoteAction", file="src/lib/vote-create-action.ts", purpose="Server action validating input, checking auth, and saving the vote"),
         impl.symbol("createVoteInputSchema", file="src/lib/vote-input.ts", purpose="Zod schema enforcing season format, unique anime IDs, and bounds"),
     ]
     verified_by = [
         impl.symbol("vote_input_bounds_payloads_and_rejects_duplicate_anime_ids", file="tests/security.test.ts"),
         impl.file("tests/database-security.test.ts", purpose="PGlite tests verifying RLS, column grants, and check_vote_group trigger"),
+        impl.file("tests/save-vote.test.ts", purpose="PGlite tests verifying one vote per user and season, in-place updates, and conflicts"),
     ]
 }
 
@@ -211,6 +214,7 @@ impl.Bind(ref.component("voting").operation("delete_vote")) {
 impl.Bind(ref.component("voting").state("coins_ledger")) {
     code = [
         impl.file("supabase/migrations/20261010000000_harden_vote_access.sql", purpose="Defines public_coins_* views, owner RLS, column grants, and check_vote_group trigger"),
+        impl.file("supabase/migrations/20261227000000_add_save_vote.sql", purpose="Defines save_vote_prod and save_vote_dev"),
     ]
     verified_by = [
         impl.file("tests/database-security.test.ts", purpose="Enforces permissions and row preservation across coins_prod and coins_dev in PGlite"),

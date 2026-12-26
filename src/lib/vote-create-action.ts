@@ -1,22 +1,14 @@
 "use server";
 
-import { DB_TABLES } from "@/config/database";
-import type { TablesInsert } from "@/lib/schema";
+import { DB_FUNCTIONS } from "@/config/database";
+import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "./supabaseClient";
-
 import { createVoteInputSchema } from "./vote-input";
 
-const deleteIdCharacters = "0123456789abcdefghijklmnopqrstuvwxyz";
-const deleteIdLength = 7;
+type CreateVoteResult = { status: "saved"; resultId: string } | { status: "conflict" };
 
-function generateDeleteId() {
-  const randomValues = crypto.getRandomValues(new Uint8Array(deleteIdLength));
-  return Array.from(randomValues, (value) => {
-    return deleteIdCharacters[value % deleteIdCharacters.length];
-  }).join("");
-}
-
-export async function createVoteAction(input: unknown) {
+/** シーズンの投票を保存する。voteId を渡すとその投票を更新し、結果ページの URL を保つ */
+export async function createVoteAction(input: unknown): Promise<CreateVoteResult> {
   const parsedInput = createVoteInputSchema.safeParse(input);
   if (!parsedInput.success) {
     throw new Error("Failed to create vote data");
@@ -30,26 +22,19 @@ export async function createVoteAction(input: unknown) {
 
   if (!user) throw new Error("Authentication required");
 
-  const resultId = crypto.randomUUID();
-  const deleteId = generateDeleteId();
-  const { seasonName, betAnimes } = parsedInput.data;
+  const { seasonName, voteId, betAnimes } = parsedInput.data;
+  const { data: resultId, error } = await supabase.rpc(DB_FUNCTIONS.SAVE_VOTE, {
+    p_season: seasonName,
+    p_items: betAnimes,
+    p_vote_id: voteId,
+  });
 
-  const insertData: TablesInsert<typeof DB_TABLES.COINS>[] = betAnimes.map(
-    (item) => ({
-      annict_id: item.annict_id,
-      coin_value: item.coin_value,
-      season: seasonName,
-      created_id: resultId,
-      delete_id: deleteId,
-      user_id: user.id,
-    }),
-  );
-
-  const { error } = await supabase.from(DB_TABLES.COINS).insert(insertData);
-
+  if (error?.code === "PT409") return { status: "conflict" };
   if (error) {
-    throw new Error("Failed to insert vote data");
+    console.error("Failed to save vote:", error.code);
+    throw new Error("Failed to save vote data");
   }
 
-  return { resultId, deleteId };
+  revalidatePath(`/results/${resultId}`);
+  return { status: "saved", resultId };
 }

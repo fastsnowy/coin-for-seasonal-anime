@@ -555,16 +555,19 @@
       "signatures": {
         "src::lib::vote-create-action::createVoteAction": {
           "file": "src/lib/vote-create-action.ts",
-          "signature_hash": "83a5617e526753f49a37e3bc096757deb7883e8ff9cb835a3786b8c2da518633"
+          "signature_hash": "d11eb53d3c055b7c57d1029bdff02b377d0121091a763719d1752c8065cc4dcf"
         },
         "src::lib::vote-input::createVoteInputSchema": {
           "file": "src/lib/vote-input.ts",
-          "signature_hash": "b5fb3ab5127a410ea46d49c347e6b492ebea055e62fcaba0b40019bdaee99741"
+          "signature_hash": "2886b5a9e9a6fa9f801b3bef2e2a924f126cd19936b094f22c57e4bcb2d37361"
         }
       },
       "verifier_files": {
         "tests/database-security.test.ts": {
           "content_hash": "54acf3d398d76651c62a4aaa0b9408ffbb299f59538d34995596556f20b5540e"
+        },
+        "tests/save-vote.test.ts": {
+          "content_hash": "1ef7d337da69367834c8996dee50b2b23b77d7e676ab89afc6c4bda75ca1b780"
         }
       },
       "verifier_symbols": {

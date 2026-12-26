@@ -1,6 +1,3 @@
-import { type Season, getCurrentSeason } from "@/lib/seasons";
-import { getJSTDate } from "@/lib/date-utils";
-
 import { atom } from "jotai";
 import { atomFamily, atomWithReset } from "jotai/utils";
 
@@ -47,17 +44,6 @@ export const atomBetCoinValue = atom((get) => {
   return betCoinValue;
 });
 
-export const atomResetBetCoins = atom(null, (get, set) => {
-  const betWorks = get(atomBetAnimeWorkId);
-  for (const id of betWorks) {
-    set(atomBetAnimeWork(id), {
-      work_id: id,
-      title: "",
-      amount: 0,
-    });
-  }
-});
-
 export const atomSetBetAmount = atom(
   null,
   (
@@ -94,7 +80,51 @@ export const atomSetBetAmount = atom(
   },
 );
 
-const jstNow = getJSTDate();
-const currentSeason = getCurrentSeason();
-export const atomSelectYear = atom(jstNow.getFullYear().toString());
-export const atomSelectSeason = atom<Season>(currentSeason.id);
+type SavedVote = {
+  voteId: string;
+  items: { annict_id: number; title: string; coin_value: number }[];
+};
+
+const atomSavedVoteValue = atom<SavedVote | null>(null);
+
+/** 表示中のシーズンに投票済みの内容。未投票なら null */
+export const atomSavedVote = atom((get) => get(atomSavedVoteValue));
+
+/** 投票済みの内容を入力欄へ反映する。すでに入力された作品はそのまま残す */
+export const atomLoadSavedVote = atom(null, (get, set, vote: SavedVote) => {
+  const draftIds = get(atomBetAnimeWorkId);
+  set(atomSavedVoteValue, vote);
+  for (const { annict_id, title, coin_value } of vote.items) {
+    if (!draftIds.includes(annict_id)) {
+      set(atomSetBetAmount, { id: annict_id, title, amount: coin_value });
+    }
+  }
+});
+
+const atomClearDraft = atom(null, (get, set) => {
+  for (const id of get(atomBetAnimeWorkId)) {
+    set(atomSetBetAmount, { id, title: "", amount: 0 });
+  }
+});
+
+/** 入力を投票済みの内容に戻す。未投票なら空にする */
+export const atomRestoreSavedVote = atom(null, (get, set) => {
+  const saved = get(atomSavedVoteValue);
+  set(atomClearDraft);
+  if (saved) set(atomLoadSavedVote, saved);
+});
+
+export const atomClearVote = atom(null, (_get, set) => {
+  set(atomSavedVoteValue, null);
+  set(atomClearDraft);
+});
+
+export const atomHasUnsavedVote = atom((get) => {
+  const draft = get(atomBetCoinValue);
+  const savedItems = get(atomSavedVoteValue)?.items ?? [];
+  const savedCoins = new Map(savedItems.map((item) => [item.annict_id, item.coin_value]));
+  return (
+    draft.length !== savedCoins.size ||
+    draft.some((item) => savedCoins.get(item.annict_id) !== item.coin_value)
+  );
+});

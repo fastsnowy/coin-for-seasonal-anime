@@ -17,18 +17,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getJSTDate } from "@/lib/date-utils";
-import {
-  atomBetAnimeWorkId,
-  atomBetCoinValue,
-  atomResetBetCoins,
-  atomSelectSeason,
-  atomSelectYear,
-} from "@/global/atom";
+import { atomHasUnsavedVote } from "@/global/atom";
 import { getCurrentSeason, type Season } from "@/lib/seasons";
-import { useAtomValue, useSetAtom } from "jotai";
-import { useResetAtom } from "jotai/utils";
+import { useAtomValue } from "jotai";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { SeasonLoadingIndicator } from "./season-loading-indicator";
 
@@ -48,11 +41,7 @@ export default function SeasonNavigation() {
   const [isPending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const setSelectedYearAtom = useSetAtom(atomSelectYear);
-  const setSelectedSeasonAtom = useSetAtom(atomSelectSeason);
-  const resetBetAnimeWorkId = useResetAtom(atomBetAnimeWorkId);
-  const resetAllBetCoins = useSetAtom(atomResetBetCoins);
-  const draftVotes = useAtomValue(atomBetCoinValue);
+  const hasUnsavedVote = useAtomValue(atomHasUnsavedVote);
 
   const routeId = params?.id ?? null;
   const routeMatch = routeId?.match(SEASON_ID_PATTERN) ?? null;
@@ -75,21 +64,6 @@ export default function SeasonNavigation() {
     }
   }
 
-  useEffect(() => {
-    if (!routeYear || !routeSeason) return;
-    setSelectedYearAtom(routeYear);
-    setSelectedSeasonAtom(routeSeason);
-    resetAllBetCoins();
-    resetBetAnimeWorkId();
-  }, [
-    routeYear,
-    routeSeason,
-    setSelectedYearAtom,
-    setSelectedSeasonAtom,
-    resetAllBetCoins,
-    resetBetAnimeWorkId,
-  ]);
-
   const years = Array.from(
     { length: thisYear - 1999 },
     (_, i) => thisYear + 1 - i,
@@ -105,7 +79,7 @@ export default function SeasonNavigation() {
 
   const handleNavigate = () => {
     if (routeId === targetId || isPending) return;
-    if (draftVotes.length > 0) {
+    if (hasUnsavedVote) {
       setConfirmOpen(true);
       return;
     }
