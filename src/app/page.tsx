@@ -5,7 +5,7 @@ import { siteName } from "@/config/constant";
 import { getCurrentSeason, getNextSeason } from "@/lib/seasons";
 import { getJSTDate } from "@/lib/date-utils";
 
-import { ArrowRight, Coins, Github, Info, Share2 } from "lucide-react";
+import { ArrowRight, Coins, Github, Info, Megaphone, Share2 } from "lucide-react";
 import Link from "next/link";
 
 export const revalidate = 3600;
@@ -63,6 +63,20 @@ export default function Home() {
               </Link>
             </Button>
           </div>
+          <aside
+            aria-labelledby="domain-notice-title"
+            className="mx-auto mt-10 flex max-w-xl items-start gap-3 rounded-xl border border-border bg-card p-5 text-left"
+          >
+            <Megaphone className="h-4 w-4 text-coin mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <h2 id="domain-notice-title" className="text-sm font-semibold mb-1">
+                サイトのURLが anicoy.party に変わりました
+              </h2>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                以前のURLを開くと、自動でこのサイトに移動します。
+              </p>
+            </div>
+          </aside>
         </div>
       </section>
 
