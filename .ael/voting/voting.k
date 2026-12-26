@@ -10,7 +10,7 @@ vote_server_actions = ael.Interface("vote_server_actions") {
     preserves = [ref.invariant("vote_payload_bounds"), ref.invariant("vote_owner_isolation_and_column_grants")]
 }
 
-security.Bind(ref.interface("vote_server_actions")) {
+security.Label(ref.interface("vote_server_actions")) {
     integrity = "untrusted"
     confidentiality = "internal"
 }
@@ -37,7 +37,7 @@ coins_ledger = ael.State(ref.component("voting"), "coins_ledger") {
     ]
 }
 
-security.Bind(ref.component("voting").state("coins_ledger")) {
+security.Label(ref.component("voting").state("coins_ledger")) {
     integrity = "validated"
     confidentiality = "internal"
 }
@@ -90,14 +90,14 @@ delete_vote = ael.Operation(ref.component("voting"), "delete_vote") {
     ]
 }
 
-security.Bind(ref.component("voting").operation("create_vote")) {
+security.Label(ref.component("voting").operation("create_vote")) {
     sanitizes = [
         ref.invariant("vote_payload_bounds"),
         ref.invariant("vote_owner_isolation_and_column_grants"),
     ]
 }
 
-security.Bind(ref.component("voting").operation("delete_vote")) {
+security.Label(ref.component("voting").operation("delete_vote")) {
     sanitizes = [
         ref.invariant("vote_payload_bounds"),
         ref.invariant("vote_owner_isolation_and_column_grants"),

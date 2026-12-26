@@ -11,7 +11,7 @@ public_http_image_proxy = ael.Interface("public_http_image_proxy") {
     preserves = [ref.invariant("signed_image_proxy_only"), ref.invariant("raster_image_only_and_bounded")]
 }
 
-security.Bind(ref.interface("public_http_image_proxy")) {
+security.Label(ref.interface("public_http_image_proxy")) {
     integrity = "untrusted"
     confidentiality = "public"
 }
@@ -37,7 +37,7 @@ proxy_secret_store = ael.State(ref.component("og_proxy"), "proxy_secret_store") 
     preserves = [ref.invariant("signed_image_proxy_only")]
 }
 
-security.Bind(ref.component("og_proxy").state("proxy_secret_store")) {
+security.Label(ref.component("og_proxy").state("proxy_secret_store")) {
     integrity = "trusted"
     confidentiality = "secret"
 }
@@ -94,7 +94,7 @@ serve_proxied_image = ael.Operation(ref.component("og_proxy"), "serve_proxied_im
     ]
 }
 
-security.Bind(ref.component("og_proxy").operation("serve_proxied_image")) {
+security.Label(ref.component("og_proxy").operation("serve_proxied_image")) {
     sanitizes = [
         ref.invariant("signed_image_proxy_only"),
         ref.invariant("ssrf_private_network_isolation"),
@@ -178,7 +178,6 @@ workers_fetch_blocks_private_targets = ael.Assumption("workers_fetch_blocks_priv
 }
 
 check_host_then_use_workers_fetch = ael.Decision("check_host_then_use_workers_fetch") {
-    aliases = ["decision.pin_dns_at_connect_and_reject_mixed_records"]
     title = "Check host then use platform fetch"
     statement = "fetchPublic rejects hosts with any non-public DNS answer, then connects through the Workers fetch, which enforces its own private-target block."
     rationale = "Workers TCP sockets cannot reach Cloudflare IP ranges, so a socket-level client fails for official sites behind Cloudflare."

@@ -10,7 +10,7 @@ oauth_callback_http = ael.Interface("oauth_callback_http") {
     preserves = [ref.invariant("oauth_redirect_trusted_origin_only")]
 }
 
-security.Bind(ref.interface("oauth_callback_http")) {
+security.Label(ref.interface("oauth_callback_http")) {
     integrity = "untrusted"
     confidentiality = "public"
 }
@@ -22,7 +22,7 @@ session_handoff_http = ael.Interface("session_handoff_http") {
     preserves = [ref.invariant("session_handoff_trusted_origin_only"), ref.invariant("oauth_redirect_trusted_origin_only")]
 }
 
-security.Bind(ref.interface("session_handoff_http")) {
+security.Label(ref.interface("session_handoff_http")) {
     integrity = "untrusted"
     confidentiality = "secret"
 }
@@ -124,19 +124,19 @@ delete_authenticated_user = ael.Operation(ref.component("delete_user_fn"), "dele
     preserves = [ref.invariant("non_anonymous_account_deletion")]
 }
 
-security.Bind(ref.component("auth_web").operation("oauth_callback")) {
+security.Label(ref.component("auth_web").operation("oauth_callback")) {
     sanitizes = [ref.invariant("oauth_redirect_trusted_origin_only")]
 }
 
-security.Bind(ref.component("auth_web").operation("otp_confirm")) {
+security.Label(ref.component("auth_web").operation("otp_confirm")) {
     sanitizes = [ref.invariant("oauth_redirect_trusted_origin_only")]
 }
 
-security.Bind(ref.component("auth_web").operation("delete_account")) {
+security.Label(ref.component("auth_web").operation("delete_account")) {
     sanitizes = [ref.invariant("non_anonymous_account_deletion")]
 }
 
-security.Bind(ref.component("auth_web").operation("session_handoff")) {
+security.Label(ref.component("auth_web").operation("session_handoff")) {
     sanitizes = [ref.invariant("session_handoff_trusted_origin_only"), ref.invariant("oauth_redirect_trusted_origin_only")]
 }
 
