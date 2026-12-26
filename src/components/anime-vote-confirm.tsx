@@ -18,9 +18,8 @@ import {
   atomResetBetCoins,
 } from "@/global/atom";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { ensureVoterSession, isAuthRateLimitError } from "@/lib/supabase/voter-session";
 import { createVoteAction } from "@/lib/vote-create-action";
-import { ensureVoterSession } from "@/lib/voter-session";
-import { isAuthApiError } from "@supabase/supabase-js";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useResetAtom } from "jotai/utils";
 import { ChevronRight, Coins } from "lucide-react";
@@ -50,7 +49,7 @@ const createVote = async (
   } catch (error) {
     console.error("Failed to create vote:", error);
     toast.error(
-      isAuthApiError(error) && error.status === 429
+      isAuthRateLimitError(error)
         ? "投票が混み合っています。時間をおいてもう一度お試しください"
         : "投票できませんでした。もう一度お試しください",
     );

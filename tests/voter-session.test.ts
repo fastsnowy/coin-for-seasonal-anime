@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError, type AuthError } from "@supabase/supabase-js";
-import { ensureVoterSession } from "../src/lib/voter-session";
+import { ensureVoterSession, isAuthRateLimitError } from "../src/lib/supabase/voter-session";
 
 function fakeAuth(options: { user?: object; userError?: AuthError; signInError?: AuthError }) {
   let signIns = 0;
@@ -50,4 +50,10 @@ test("a failed anonymous sign-in is reported to the caller", async () => {
   const signInError = new AuthApiError("rate limited", 429, "over_request_rate_limit");
   const { auth } = fakeAuth({ userError: new AuthSessionMissingError(), signInError });
   await assert.rejects(ensureVoterSession(auth), signInError);
+});
+
+test("only auth rate limits are shown as congestion", () => {
+  assert.equal(isAuthRateLimitError(new AuthApiError("rate limited", 429, "over_request_rate_limit")), true);
+  assert.equal(isAuthRateLimitError(new AuthApiError("server error", 500, undefined)), false);
+  assert.equal(isAuthRateLimitError(new Error("Failed to insert vote data")), false);
 });

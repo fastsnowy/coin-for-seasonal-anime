@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { isAuthApiError, type SupabaseClient } from "@supabase/supabase-js";
 
 type VoterAuth = Pick<SupabaseClient["auth"], "getUser" | "signInAnonymously">;
 
@@ -16,4 +16,8 @@ export async function ensureVoterSession(auth: VoterAuth): Promise<void> {
 
   const { error: signInError } = await auth.signInAnonymously();
   if (signInError) throw signInError;
+}
+
+export function isAuthRateLimitError(error: unknown): boolean {
+  return isAuthApiError(error) && error.status === 429;
 }
