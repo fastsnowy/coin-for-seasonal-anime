@@ -13,15 +13,15 @@ import {
 } from "@/components/ui/sheet";
 import { CoinStepper } from "@/components/coin-stepper";
 import {
-  atomBetAnimeWorkId,
   atomBetCoinValue,
-  atomResetBetCoins,
+  atomClearVote,
+  atomHasUnsavedVote,
+  atomSavedVote,
 } from "@/global/atom";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ensureVoterSession, isAuthRateLimitError } from "@/lib/supabase/voter-session";
 import { createVoteAction } from "@/lib/vote-create-action";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useResetAtom } from "jotai/utils";
 import { ChevronRight, Coins } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -36,16 +36,21 @@ type BetAnimes = {
 const createVote = async (
   betCoinValue: BetAnimes,
   seasonName: string,
-): Promise<{ resultId: string; deleteId: string } | null> => {
+  voteId: string | null,
+): Promise<string | null> => {
   try {
     await ensureVoterSession(createSupabaseBrowserClient().auth);
-    return await createVoteAction({
+    const result = await createVoteAction({
       seasonName,
+      voteId,
       betAnimes: betCoinValue.map((item) => ({
         annict_id: item.annict_id,
         coin_value: item.coin_value,
       })),
     });
+    if (result.status === "saved") return result.resultId;
+    toast.error("投票の状態が変わっています。ページを再読み込みしてください");
+    return null;
   } catch (error) {
     console.error("Failed to create vote:", error);
     toast.error(
@@ -64,16 +69,19 @@ function prefersReducedMotion() {
 
 export function VoteConfirm({
   seasonName,
+  isLoading,
   onOpenChange,
   onSubmittingChange,
 }: {
   seasonName: string;
+  isLoading: boolean;
   onOpenChange?: (open: boolean) => void;
   onSubmittingChange?: (submitting: boolean) => void;
 }) {
   const betCoinValue = useAtomValue(atomBetCoinValue);
-  const resetAllBetCoins = useSetAtom(atomResetBetCoins);
-  const resetBetAnimeWorkId = useResetAtom(atomBetAnimeWorkId);
+  const savedVote = useAtomValue(atomSavedVote);
+  const hasUnsavedVote = useAtomValue(atomHasUnsavedVote);
+  const clearVote = useSetAtom(atomClearVote);
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedItems, setSubmittedItems] = useState<BetAnimes>([]);
@@ -97,11 +105,9 @@ export function VoteConfirm({
     onSubmittingChange?.(true);
 
     try {
-      const result = await createVote(itemsToSubmit, seasonName);
+      const resultId = await createVote(itemsToSubmit, seasonName, savedVote?.voteId ?? null);
 
-      if (result) {
-        const { resultId } = result;
-
+      if (resultId) {
         if (!prefersReducedMotion()) {
           import("canvas-confetti").then(({ default: confetti }) => {
             confetti({
@@ -113,8 +119,7 @@ export function VoteConfirm({
           });
         }
 
-        resetAllBetCoins();
-        resetBetAnimeWorkId();
+        clearVote();
         router.push(`/results/${resultId}`);
       } else {
         setSubmittedItems([]);
@@ -144,9 +149,9 @@ export function VoteConfirm({
         <Button
           size="lg"
           className="h-10 gap-1.5 px-5 font-semibold transition-transform active:scale-[0.97]"
-          disabled={betCoinValue.length === 0}
+          disabled={betCoinValue.length === 0 || !hasUnsavedVote || isLoading}
         >
-          投票確定
+          {savedVote ? (hasUnsavedVote ? "投票を更新" : "投票済み") : "投票確定"}
           <ChevronRight className="h-4 w-4" />
         </Button>
       </SheetTrigger>
@@ -164,7 +169,7 @@ export function VoteConfirm({
         <SheetHeader className="text-center">
           <SheetTitle className="text-lg">投票内容の確認</SheetTitle>
           <SheetDescription>
-            コイン数を調整してから投票できます
+            {savedVote ? "更新すると、前回の投票内容が置き換わります" : "コイン数を調整してから投票できます"}
           </SheetDescription>
         </SheetHeader>
 
@@ -219,7 +224,7 @@ export function VoteConfirm({
           </SheetClose>
           <Button
             onClick={handleSubmit}
-            disabled={displayItems.length === 0 || isSubmitting}
+            disabled={displayItems.length === 0 || !hasUnsavedVote || isSubmitting}
             className="flex-1 gap-1.5"
             aria-busy={isSubmitting}
           >
@@ -234,7 +239,7 @@ export function VoteConfirm({
             ) : (
               <>
                 <Coins className="h-4 w-4" />
-                投票する
+                {savedVote ? "更新する" : "投票する"}
               </>
             )}
           </Button>

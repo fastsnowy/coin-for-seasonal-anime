@@ -300,7 +300,14 @@ export type Database = {
       };
     };
     Functions: {
-      [_ in never]: never;
+      save_vote_dev: {
+        Args: { p_season: string; p_items: Json; p_vote_id: string | null };
+        Returns: string;
+      };
+      save_vote_prod: {
+        Args: { p_season: string; p_items: Json; p_vote_id: string | null };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

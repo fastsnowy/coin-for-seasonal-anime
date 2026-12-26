@@ -105,7 +105,7 @@ export default async function SeasonPage({
             </div>
           }
         >
-          <AnimeGrid animeList={animeList} coins={coins} />
+          <AnimeGrid season={id} animeList={animeList} coins={coins} />
         </Suspense>
     </div>
   );

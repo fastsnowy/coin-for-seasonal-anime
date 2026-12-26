@@ -216,7 +216,9 @@ voting = ael.Component("voting") {
 impl.Bind(ref.component("voting")) {
     owns = [
         impl.glob("src/lib/vote-input.ts", "Zod schemas for vote creation payloads and UUID group IDs"),
-        impl.glob("src/lib/vote-create-action.ts", "Server action generating group/delete IDs and inserting votes"),
+        impl.glob("src/lib/vote-create-action.ts", "Server action creating or updating the caller's seasonal vote"),
+        impl.glob("src/lib/vote-load-action.ts", "Server action loading the caller's current seasonal vote"),
+        impl.glob("src/lib/season-vote.ts", "Merges a caller's rows for one season into an editable vote"),
         impl.glob("src/lib/vote-delete-action.ts", "Server action soft-deleting user-owned vote groups"),
     ]
 }
@@ -282,12 +284,7 @@ impl.Bind(ref.component("delete_user_fn")) {
 
 vote_state = ael.Component("vote_state") {
     title = "Client vote draft state"
-    statement = "Manages in-browser Jotai atoms for draft coin allocations and selected anime seasons."
-    uses = [
-        ael.Use(ref.component("anime_domain")) {
-            purpose = "Initializes selected year and season atoms from JST current season."
-        },
-    ]
+    statement = "Manages in-browser Jotai atoms for draft coin allocations and the saved vote of the displayed season."
     forbids = [
         ael.Forbid(ref.component("supabase_client")) { reason = "Browser Jotai atoms must not import server Supabase clients." },
         ael.Forbid(ref.component("annict_catalog")) { reason = "Browser Jotai atoms must not import server-only Annict fetchers." },
@@ -321,7 +318,7 @@ feature_ui = ael.Component("feature_ui") {
         },
         ael.Use(ref.component("voting")) {
             via = [ref.interface("vote_server_actions")]
-            purpose = "Submits and soft-deletes votes via Next.js Server Actions."
+            purpose = "Loads, saves, and soft-deletes votes via Next.js Server Actions."
         },
         ael.Use(ref.component("auth_web")) {
             purpose = "Triggers Annict OAuth login, linking, sign-out, and account deletion Server Actions."

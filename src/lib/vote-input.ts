@@ -8,8 +8,14 @@ const voteItemSchema = z.object({
   coin_value: z.number().int().min(1).max(100),
 });
 
+export const seasonIdSchema = z.string().regex(SEASON_PATTERN);
+
+/** 投票グループID（created_id）は DB の gen_random_uuid() で生成したUUID */
+export const voteGroupIdSchema = z.uuid();
+
 export const createVoteInputSchema = z.object({
-  seasonName: z.string().regex(SEASON_PATTERN),
+  seasonName: seasonIdSchema,
+  voteId: voteGroupIdSchema.nullable().default(null),
   betAnimes: z
     .array(voteItemSchema)
     .min(1)
@@ -20,6 +26,3 @@ export const createVoteInputSchema = z.object({
       "Duplicate anime IDs",
     ),
 });
-
-/** 投票グループID（created_id）は crypto.randomUUID() で生成したUUID */
-export const voteGroupIdSchema = z.uuid();

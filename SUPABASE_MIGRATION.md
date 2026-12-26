@@ -131,3 +131,15 @@ Supabaseのリダイレクト許可リストにも `/auth/callback` を登録し
 リモートで適用済みなら、このSQLは再実行されません。
 欠けているSQLを復元できる場合は、`migration repair --status reverted` で
 本番の適用履歴を消す必要はありません。
+
+## 8. 1シーズン1投票の適用（2026-12-27）
+
+`20261227000000_add_save_vote.sql` は投票を保存する関数を追加するだけで、既存の投票や権限は変更しません。適用後も、以前のアプリはそのまま動きます。
+
+**アプリのデプロイ前に** 適用してください。新しいアプリは関数がないと投票を保存できません。`main` へのマージで本番に反映されるため、マージ前にこのブランチで GitHub Actions の CD を実行します。
+
+```bash
+gh workflow run cd.yml --ref <ブランチ> -f target=supabase-dry-run
+# 未適用の SQL が上記の1ファイルだけであることを確認した後
+gh workflow run cd.yml --ref <ブランチ> -f target=supabase-deploy
+```

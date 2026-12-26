@@ -18,15 +18,11 @@ import {
 } from "@/components/ui/select";
 import { getJSTDate } from "@/lib/date-utils";
 import {
-  atomBetAnimeWorkId,
-  atomBetCoinValue,
-  atomResetBetCoins,
-  atomSelectSeason,
-  atomSelectYear,
+  atomClearVote,
+  atomHasUnsavedVote,
 } from "@/global/atom";
 import { getCurrentSeason, type Season } from "@/lib/seasons";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useResetAtom } from "jotai/utils";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
@@ -48,11 +44,8 @@ export default function SeasonNavigation() {
   const [isPending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const setSelectedYearAtom = useSetAtom(atomSelectYear);
-  const setSelectedSeasonAtom = useSetAtom(atomSelectSeason);
-  const resetBetAnimeWorkId = useResetAtom(atomBetAnimeWorkId);
-  const resetAllBetCoins = useSetAtom(atomResetBetCoins);
-  const draftVotes = useAtomValue(atomBetCoinValue);
+  const clearVote = useSetAtom(atomClearVote);
+  const hasUnsavedVote = useAtomValue(atomHasUnsavedVote);
 
   const routeId = params?.id ?? null;
   const routeMatch = routeId?.match(SEASON_ID_PATTERN) ?? null;
@@ -77,18 +70,8 @@ export default function SeasonNavigation() {
 
   useEffect(() => {
     if (!routeYear || !routeSeason) return;
-    setSelectedYearAtom(routeYear);
-    setSelectedSeasonAtom(routeSeason);
-    resetAllBetCoins();
-    resetBetAnimeWorkId();
-  }, [
-    routeYear,
-    routeSeason,
-    setSelectedYearAtom,
-    setSelectedSeasonAtom,
-    resetAllBetCoins,
-    resetBetAnimeWorkId,
-  ]);
+    clearVote();
+  }, [routeYear, routeSeason, clearVote]);
 
   const years = Array.from(
     { length: thisYear - 1999 },
@@ -105,7 +88,7 @@ export default function SeasonNavigation() {
 
   const handleNavigate = () => {
     if (routeId === targetId || isPending) return;
-    if (draftVotes.length > 0) {
+    if (hasUnsavedVote) {
       setConfirmOpen(true);
       return;
     }

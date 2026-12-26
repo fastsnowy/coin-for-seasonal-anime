@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /** image は作品画像のURL (自前プロキシのパスやプレースホルダを含む) */
 export type ShareItem = { title: string; coins: number; image: string };
 
@@ -21,4 +23,14 @@ export function summarizeVotes(
     .sort((a, b) => b.coins - a.coins || a.title.localeCompare(b.title, "ja"));
   const totalCoins = votes.reduce((acc, vote) => acc + (vote.coin_value ?? 0), 0);
   return { totalCoins, items };
+}
+
+/** 投票を更新したときに古い画像のキャッシュを使わないよう、投票内容から作った版を付ける */
+export function resultImagePath(
+  id: string,
+  votes: { annict_id: number | null; coin_value: number | null }[],
+): string {
+  const contents = votes.map((vote) => `${vote.annict_id}:${vote.coin_value}`).sort().join();
+  const version = createHash("sha256").update(contents).digest("base64url").slice(0, 12);
+  return `/api/og/results?id=${encodeURIComponent(id)}&v=${version}`;
 }

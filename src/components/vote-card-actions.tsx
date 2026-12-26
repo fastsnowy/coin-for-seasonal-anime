@@ -1,6 +1,7 @@
 "use client";
 
-import { MoreHorizontal, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import {
@@ -11,7 +12,7 @@ import {
 } from "./ui/dropdown-menu";
 import { VoteDeleteDialog } from "./vote-delete";
 
-export function VoteCardActions({ createdId }: { createdId: string }) {
+export function VoteCardActions({ createdId, season }: { createdId: string; season: string }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
@@ -28,6 +29,12 @@ export function VoteCardActions({ createdId }: { createdId: string }) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem asChild>
+            <Link href={`/seasons/${season}`} prefetch={false}>
+              <Pencil className="h-4 w-4 mr-2" />
+              編集
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
             onSelect={() => setDeleteOpen(true)}

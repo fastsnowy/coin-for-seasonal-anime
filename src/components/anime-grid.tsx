@@ -17,6 +17,7 @@ import { AnimeSelector } from "./anime-selector";
 import { Input } from "./ui/input";
 
 interface AnimeGridProps {
+  season: string;
   animeList: Anime[];
   coins: {
     annict_id: number | null;
@@ -25,7 +26,7 @@ interface AnimeGridProps {
   }[];
 }
 
-export default function AnimeGrid({ animeList, coins }: AnimeGridProps) {
+export default function AnimeGrid({ season, animeList, coins }: AnimeGridProps) {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [mediaType, setMediaType] = useState<MediaType>("all");
@@ -94,7 +95,7 @@ export default function AnimeGrid({ animeList, coins }: AnimeGridProps) {
         )}
       </div>
 
-      {animeList.length > 0 && <AnimeSelector />}
+      {animeList.length > 0 && <AnimeSelector season={season} animeList={animeList} />}
     </>
   );
 }

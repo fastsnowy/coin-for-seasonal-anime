@@ -95,7 +95,7 @@ export function VoteHistoryList({
                 </Link>
 
                 {showDeleteAction && (
-                  <VoteCardActions createdId={group.createdId} />
+                  <VoteCardActions createdId={group.createdId} season={group.season} />
                 )}
               </div>
             </div>
