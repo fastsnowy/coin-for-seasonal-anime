@@ -4,9 +4,10 @@ import ael.ref
 
 # --- config ---
 
-vercel_env = ael.Config(ref.component("config"), "vercel_env") {
-    title = "Vercel environment table selector"
-    statement = "Switches Supabase queries between coins_prod/public_coins_prod and coins_dev/public_coins_dev via VERCEL_ENV."
+app_env = ael.Config(ref.component("config"), "app_env") {
+    aliases = ["config.config::vercel_env"]
+    title = "Deployment environment table selector"
+    statement = "Switches Supabase queries between coins_prod/public_coins_prod and coins_dev/public_coins_dev via APP_ENV."
     set_at = "boot"
     values = ["production", "preview_or_dev"]
     default = "preview_or_dev"
@@ -43,7 +44,7 @@ proxy_skips_api_and_auth_routes = ael.Invariant("proxy_skips_api_and_auth_routes
 proxy_excludes_api_and_auth_routes = ael.Decision("proxy_excludes_api_and_auth_routes") {
     title = "Exclude API/auth paths from proxy"
     statement = "Next.js proxy matcher allowlists only authenticated SSR page routes (/my-votes, /mypage, /login, /link), excluding public/ISR pages, API, metadata, and auth callback routes."
-    rationale = "Supabase GoTrue calling /api/annict-userinfo triggers an anonymous user creation on every OAuth login if not excluded, and running proxy on public/ISR pages triggers unnecessary Vercel compute and Fast Origin Transfer."
+    rationale = "Supabase GoTrue calling /api/annict-userinfo triggers an anonymous user creation on every OAuth login if not excluded, and running proxy on public/ISR pages adds needless auth work in front of cached responses."
     rejected_alternatives = {
         "global_matcher": "Causes every GoTrue /api/annict-userinfo callback to provision an orphan anonymous user.",
     }

@@ -53,15 +53,14 @@ async function fetchAnnictWorks(body: { query: string }): Promise<Anime[]> {
 const OGP_FETCH_CONCURRENCY = 8;
 const OGP_CACHE_SECONDS = 60 * 60 * 24;
 
-// undici の fetch は Next の fetch キャッシュを通らないため、確定した結果のみ Data Cache に保存する (null = OGP なし。一時的な失敗は throw されるので保存されない)
+// 確定した結果のみ Data Cache に保存する (null = OGP なし。一時的な失敗は throw されるので保存されない)
 const getCachedOgImageUrl = unstable_cache(
   async (siteUrl: string) => (await fetchOgImageUrl(siteUrl)) ?? null,
   ["og-image-url"],
   { revalidate: OGP_CACHE_SECONDS },
 );
 
-// Data Cache (unstable_cache) への往復自体も Vercel Fast Origin Transfer に計上されるため、
-// ウォームインスタンス内ではインメモリ TTL キャッシュから即座に返す。
+// Data Cache (unstable_cache) への往復を減らすため、同一インスタンス内ではインメモリ TTL キャッシュから即座に返す。
 const ogImageMemoryCache = createTtlCache<string | null>({
   maxEntries: 500,
   ttlMs: OGP_CACHE_SECONDS * 1_000,

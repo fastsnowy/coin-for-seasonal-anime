@@ -42,7 +42,7 @@ export function UserMenuClient({
             <DropdownMenuLabel className="font-normal">
               <div className="flex items-center gap-2">
                 {avatarUrl && (
-                  // biome-ignore lint/performance/noImgElement: 外部アバター画像を Vercel Image Optimization を介さず直接表示するため
+                  // biome-ignore lint/performance/noImgElement: 外部アバター画像を 画像最適化 を介さず直接表示するため
                   <img
                     src={avatarUrl}
                     alt={displayName ?? "ユーザー"}

@@ -1,6 +1,6 @@
 # ローカル開発
 
-Node.js 22、pnpm 12.22.0、Docker 互換のコンテナ環境、[Annict の読み取り専用アクセストークン](https://wikino.app/s/annict/pages/355)を用意します。Node.js と pnpm は `mise install` でも揃えられます。
+Node.js 22.19 以上、pnpm 12.22.0、Docker 互換のコンテナ環境、[Annict の読み取り専用アクセストークン](https://wikino.app/s/annict/pages/355)を用意します。Node.js と pnpm は `mise install` でも揃えられます。
 
 ## 1. 依存関係を入れて Supabase を起動する
 
@@ -38,5 +38,9 @@ pnpm dev
 ```
 
 [http://localhost:3000](http://localhost:3000) を開くと、作品一覧の閲覧と匿名投票を試せます。Annict アカウント連携を試すには、Supabase にカスタム OAuth プロバイダー `annict` を設定し、`http://localhost:3000/auth/callback` をリダイレクト許可リストに追加します。
+
+開発サーバーは本番と同じ Workers ランタイムで動きます。`pnpm build` と `pnpm start` は本番モードになり、接続先の `coins_prod` テーブルを使うため、`.env.local` にはローカルか開発用の Supabase を設定してください。
+
+本番モードでは `APP_URL` も `https://anicoy.party` に固定され、`https:` 以外のオリジンは拒否されます。ログイン後のリダイレクト先が本番になるため、OAuth と認証コールバックの確認には `pnpm dev`（`http://localhost:3000`）を使ってください。
 
 動作確認には `pnpm test` と `pnpm typecheck` を使います。既存の Supabase 環境へ変更を反映する手順は[移行ガイド](../SUPABASE_MIGRATION.md)を参照してください。

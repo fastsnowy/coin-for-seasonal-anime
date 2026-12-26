@@ -6,7 +6,7 @@ import { AuthSuccessToast } from "@/components/auth-success-toast";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { siteDescription, siteName } from "@/config/constant";
-import { Analytics } from "@vercel/analytics/next";
+import { getSiteOrigin } from "@/lib/site-origin";
 
 const fontDisplay = Bricolage_Grotesque({
   variable: "--font-display",
@@ -21,11 +21,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000",
-  ),
+  metadataBase: new URL(getSiteOrigin()),
   title: siteName,
   description: siteDescription,
   openGraph: {
@@ -72,7 +68,6 @@ export default function RootLayout({
             <AuthSuccessToast />
           </Suspense>
           <Toaster richColors />
-          <Analytics />
         </ThemeProvider>
       </body>
     </html>

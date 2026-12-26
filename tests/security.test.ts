@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import dns from "node:dns/promises";
+import { syncBuiltinESMExports } from "node:module";
 import { test } from "node:test";
 import { GET_ANIME_DETAILS, GET_ANIME_DETAILS_BY_IDS } from "../src/gql/index";
 import { sanitizeNextPath, redirectUrlWithAuthToast } from "../src/lib/auth-redirect";
@@ -35,7 +37,6 @@ test("OAuth callback origin uses deployment configuration", () => {
     process.env.APP_URL = "http://evil.example";
     assert.throws(getSiteOrigin);
     delete process.env.APP_URL;
-    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
     assert.throws(getSiteOrigin);
   } finally {
     process.env = saved;
@@ -178,46 +179,6 @@ test("SSRF guard blocks IPv6 forms that embed private IPv4 addresses", async () 
   }
 });
 
-test("connect-time DNS lookup only returns validated public addresses", async () => {
-  const { createSafeLookup } = await import("../src/lib/og-image");
-  const run = (addrs: { address: string; family: number }[], all = false) =>
-    new Promise<{ err: Error | null; address?: unknown; family?: number }>((resolve) =>
-      createSafeLookup(async () => addrs)("h.example", { all }, (err, address, family) => resolve({ err, address, family })),
-    );
-  const pub = { address: "93.184.216.34", family: 4 };
-  assert.deepEqual(await run([pub]), { err: null, address: "93.184.216.34", family: 4 });
-  assert.deepEqual((await run([pub], true)).address, [pub]);
-  for (const bad of ["127.0.0.1", "169.254.169.254", "::ffff:7f00:1", "10.0.0.1", "::1"]) {
-    const family = bad.includes(":") ? 6 : 4;
-    assert.ok((await run([{ address: bad, family }])).err, bad);
-    assert.ok((await run([pub, { address: bad, family }])).err, `mixed ${bad}`);
-    assert.ok((await run([{ address: bad, family }, pub], true)).err, `mixed(all) ${bad}`);
-  }
-  assert.ok((await run([])).err);
-  const failing = await new Promise<Error | null>((resolve) =>
-    createSafeLookup(async () => { throw new Error("ENOTFOUND"); })("h.example", {}, (err) => resolve(err)),
-  );
-  assert.ok(failing);
-});
-
-test("the SSRF-safe agent refuses to connect when a hostname resolves to loopback", async () => {
-  const { createServer } = await import("node:http");
-  const { createSafeAgent } = await import("../src/lib/og-image");
-  const { fetch: undiciFetch } = await import("undici");
-  let hits = 0;
-  const server = createServer((_req, res) => { hits++; res.end("secret"); });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as { port: number };
-  try {
-    // DNS は常に 127.0.0.1 を返す (rebinding 後を模擬)。URL 検証を通過した後でも接続が拒否される
-    const agent = createSafeAgent(async () => [{ address: "127.0.0.1", family: 4 }]);
-    await assert.rejects(undiciFetch(`http://rebind.example:${port}/`, { dispatcher: agent }));
-    assert.equal(hits, 0);
-  } finally {
-    server.close();
-  }
-});
-
 test("OGP fetch failures are classified so only definitive results get cached", async () => {
   const og = await import("../src/lib/og-image");
   for (const status of [200, 204]) assert.equal(og.classifyOgStatus(status), "ok");
@@ -240,4 +201,40 @@ test("OGP fetch failures are classified so only definitive results get cached", 
   assert.equal(og.isOgFailureCached("https://s0.example/"), false);
   assert.equal(og.isOgFailureCached("https://s599.example/"), true);
   og.clearOgFailures();
+});
+
+test("public fetch re-checks every redirect target before requesting it", async (t) => {
+  const { fetchPublic } = await import("../src/lib/og-image");
+  const start = "http://93.184.216.34/";
+  for (const target of ["http://127.0.0.1/", "http://169.254.169.254/", "https://93.184.216.34:8443/"]) {
+    const requested: string[] = [];
+    const fetchMock = t.mock.method(globalThis, "fetch", async (url: URL) => {
+      requested.push(url.href);
+      return new Response(null, { status: 302, headers: { location: target } });
+    });
+    try {
+      assert.equal(await fetchPublic(new URL(start), "*/*"), undefined, target);
+      assert.deepEqual(requested, [start], target);
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+});
+
+test("public fetch retries a 403 without resolving the same host again", async (t) => {
+  const { fetchPublic } = await import("../src/lib/og-image");
+  const lookupMock = t.mock.method(dns, "lookup", async () => [{ address: "93.184.216.34", family: 4 }]);
+  syncBuiltinESMExports();
+  const statuses = [403, 200];
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: statuses.shift() }));
+  try {
+    const fetched = await fetchPublic(new URL("https://site.example/"), "*/*");
+    assert.equal(fetched?.res.status, 200);
+    assert.equal(fetchMock.mock.callCount(), 2);
+    assert.equal(lookupMock.mock.callCount(), 1);
+  } finally {
+    fetchMock.mock.restore();
+    lookupMock.mock.restore();
+    syncBuiltinESMExports();
+  }
 });

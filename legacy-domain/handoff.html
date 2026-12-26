@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anicoy</title>
+</head>
+<body>
+<p><a href="https://anicoy.party/">anicoy.party</a> へ移動しています。</p>
+<script>
+const newOrigin = "https://anicoy.party";
+const retrySeconds = 600;
+const path = location.pathname + location.search + location.hash;
+
+const cookies = [];
+const valuesByBaseName = new Map();
+for (const entry of document.cookie.split("; ")) {
+  const separator = entry.indexOf("=");
+  if (separator <= 0) continue;
+  const name = entry.slice(0, separator);
+  const value = entry.slice(separator + 1);
+  const match = /^(sb-[^=;]+-auth-token)(?:\.(\d+))?$/.exec(name);
+  if (!match) continue;
+  const [, baseName, index = "whole"] = match;
+  cookies.push({ name, value });
+  const values = valuesByBaseName.get(baseName) ?? new Map();
+  if (!values.has(index)) values.set(index, value);
+  valuesByBaseName.set(baseName, values);
+}
+
+// @supabase/ssr の combineChunks と同じ規則で値を復元する
+function combine(values) {
+  if (values.get("whole")) return values.get("whole");
+  let combined = "";
+  for (let i = 0; values.get(String(i)); i++) combined += values.get(String(i));
+  return combined;
+}
+const sessions = [...valuesByBaseName.values()].map(combine).filter(Boolean);
+const session = sessions.find((value) => value.startsWith("base64-")) ?? sessions[0];
+
+if (session) {
+  // 送信に失敗しても再試行できるよう、すぐには消さず短時間で失効させる
+  const secure = location.protocol === "https:" ? "; secure" : "";
+  for (const { name, value } of cookies) {
+    document.cookie = `${name}=${value}; path=/; max-age=${retrySeconds}; samesite=lax${secure}`;
+  }
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = `${newOrigin}/auth/handoff?next=${encodeURIComponent(path)}`;
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = "session";
+  input.value = session;
+  form.append(input);
+  document.body.append(form);
+  form.submit();
+} else {
+  location.replace(newOrigin + path);
+}
+</script>
+</body>
+</html>

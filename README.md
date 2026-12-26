@@ -1,6 +1,6 @@
-# <img src="https://coin-for-seasonal-anime.vercel.app/icon" alt="" width="28" height="28"> Anicoy
+# <img src="https://anicoy.party/icon" alt="" width="28" height="28"> Anicoy
 
-[![Anicoy を開く](https://img.shields.io/badge/Anicoy-%E3%82%B5%E3%82%A4%E3%83%88%E3%82%92%E9%96%8B%E3%81%8F-7C3AED?style=flat-square)](https://coin-for-seasonal-anime.vercel.app/)
+[![Anicoy を開く](https://img.shields.io/badge/Anicoy-%E3%82%B5%E3%82%A4%E3%83%88%E3%82%92%E9%96%8B%E3%81%8F-7C3AED?style=flat-square)](https://anicoy.party/)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
@@ -13,6 +13,7 @@ Anicoy（旧 coin-for-seasonal-anime）は、シーズンごとに気になる�
 - [使い方](./docs/usage.md)
 - [技術構成](./docs/architecture.md)
 - [ローカル開発と環境変数の設定](./docs/local-development.md)
+- [デプロイと Vercel からの切り替え](./docs/deployment.md)
 - [Supabase の移行手順](./SUPABASE_MIGRATION.md)
 
 ## Quickstart

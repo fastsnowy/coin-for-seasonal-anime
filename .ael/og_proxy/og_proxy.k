@@ -51,7 +51,7 @@ proxy_secret_source = ael.Config(ref.component("og_proxy"), "proxy_secret_source
 
 fetch_og_image_url = ael.Operation(ref.component("og_proxy"), "fetch_og_image_url") {
     title = "Fetch official-site OGP image"
-    statement = "Fetches public site HTML via DNS-pinned undici Agent and extracts safe http(s) OGP image URLs."
+    statement = "Fetches public site HTML after a public-host check on every redirect hop and extracts safe http(s) OGP image URLs."
     reads = [ref.component("og_proxy").state("negative_failure_cache")]
     writes = [ref.component("og_proxy").state("negative_failure_cache")]
     effects = ["io"]
@@ -127,10 +127,10 @@ og_negative_cache_max_entries = ael.Measure("og_negative_cache_max_entries") {
 
 ssrf_private_network_isolation = ael.Invariant("ssrf_private_network_isolation") {
     title = "SSRF private network isolation"
-    statement = "Outbound OGP and image fetches reject private IPv4/IPv6/embedded-IPv4 targets at URL check, every redirect hop, and socket connect."
+    statement = "Outbound OGP and image fetches reject hosts that are or resolve to private IPv4/IPv6/embedded-IPv4 addresses before the first request and every redirect hop."
     category = "security"
     scope = [ref.component("og_proxy")]
-    rationale = "Prevents attackers or malicious official-site redirects/DNS rebinding from reaching loopback, link-local metadata, or internal subnets."
+    rationale = "Prevents attackers or malicious official-site redirects from reaching loopback, link-local metadata, or internal subnets."
 }
 
 signed_image_proxy_only = ael.Invariant("signed_image_proxy_only") {
@@ -171,16 +171,25 @@ transient_ogp_errors_not_cached = ael.Invariant("transient_ogp_errors_not_cached
     rationale = "Temporary upstream outages must not pin anime thumbnails to placeholders for 24 hours."
 }
 
-pin_dns_at_connect_and_reject_mixed_records = ael.Decision("pin_dns_at_connect_and_reject_mixed_records") {
-    title = "Pin DNS and reject mixed records"
-    statement = "createSafeLookup validates every DNS answer at socket connect time and fails if any resolved IP is non-public."
-    rationale = "Validating DNS before fetch leaves a TOCTOU DNS-rebinding window, and filtering mixed records still trusts attacker-controlled DNS."
+workers_fetch_blocks_private_targets = ael.Assumption("workers_fetch_blocks_private_targets") {
+    title = "Workers fetch blocks private targets"
+    statement = "Cloudflare Workers fetch refuses IP literals and hostnames that resolve to private or loopback addresses at connect time."
+    if_broken = "A DNS answer that changes between isPublicHttpUrl and the connection could direct an OGP fetch to a non-public address."
+}
+
+check_host_then_use_workers_fetch = ael.Decision("check_host_then_use_workers_fetch") {
+    aliases = ["decision.pin_dns_at_connect_and_reject_mixed_records"]
+    title = "Check host then use platform fetch"
+    statement = "fetchPublic rejects hosts with any non-public DNS answer, then connects through the Workers fetch, which enforces its own private-target block."
+    rationale = "Workers TCP sockets cannot reach Cloudflare IP ranges, so a socket-level client fails for official sites behind Cloudflare."
     rejected_alternatives = {
-        "pre_fetch_lookup_only": "Vulnerable to DNS rebinding (TOCTOU) between isPublicHttpUrl and TCP connect.",
+        "dns_pinned_undici_agent": "Opens Workers TCP sockets, which are blocked for sites hosted behind Cloudflare.",
+        "platform_block_only": "Leaves local development and non-Workers runtimes without any private-network check.",
         "filter_to_public_ips_only": "Permits attacker-controlled domains returning mixed private and public records.",
     }
-    motivated_by = [ref.invariant("ssrf_private_network_isolation")]
+    motivated_by = [ref.invariant("ssrf_private_network_isolation"), ref.constraint("cloudflare_workers_runtime")]
     governs = [ref.component("og_proxy"), ref.component("og_proxy").operation("fetch_og_image_url")]
+    assumes = [ref.assumption("workers_fetch_blocks_private_targets")]
 }
 
 exclude_svg_and_sign_proxy_urls = ael.Decision("exclude_svg_and_sign_proxy_urls") {
@@ -219,13 +228,13 @@ ogp_negative_cache_freshness_vs_ssr_latency = ael.Tradeoff("ogp_negative_cache_f
 impl.Bind(ref.component("og_proxy").operation("fetch_og_image_url")) {
     code = [
         impl.symbol("fetchOgImageUrl", file="src/lib/og-image.ts", purpose="Public OGP extractor enforcing negative cache and transient error classification"),
-        impl.symbol("createSafeAgent", file="src/lib/og-image.ts", purpose="Undici Agent pinning connect-time DNS lookup to public IP addresses"),
+        impl.symbol("fetchPublic", file="src/lib/og-image.ts", purpose="GET client re-checking the host before each redirect hop"),
+        impl.symbol("isPublicHttpUrl", file="src/lib/og-image.ts", purpose="Rejects hosts that are or resolve to any non-public address"),
     ]
     verified_by = [
         impl.symbol("ogp_image_extraction_handles_real_world_meta_variations", file="tests/security.test.ts"),
         impl.symbol("ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses", file="tests/security.test.ts"),
-        impl.symbol("connect_time_dns_lookup_only_returns_validated_public_addresses", file="tests/security.test.ts"),
-        impl.symbol("the_ssrf_safe_agent_refuses_to_connect_when_a_hostname_resolves_to_loopback", file="tests/security.test.ts"),
+        impl.symbol("public_fetch_re_checks_every_redirect_target_before_requesting_it", file="tests/security.test.ts"),
         impl.symbol("ogp_fetch_failures_are_classified_so_only_definitive_results_get_cached", file="tests/security.test.ts"),
     ]
 }
@@ -255,8 +264,7 @@ impl.Bind(ref.component("og_proxy").operation("sign_image_proxy_path")) {
 impl.Bind(ref.invariant("ssrf_private_network_isolation")) {
     verified_by = [
         impl.symbol("ssrf_guard_blocks_ipv6_forms_that_embed_private_ipv4_addresses", file="tests/security.test.ts"),
-        impl.symbol("connect_time_dns_lookup_only_returns_validated_public_addresses", file="tests/security.test.ts"),
-        impl.symbol("the_ssrf_safe_agent_refuses_to_connect_when_a_hostname_resolves_to_loopback", file="tests/security.test.ts"),
+        impl.symbol("public_fetch_re_checks_every_redirect_target_before_requesting_it", file="tests/security.test.ts"),
     ]
 }
 
