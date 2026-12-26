@@ -403,9 +403,9 @@ impl.Bind(ref.component("pages")) {
 
 # --- Security Pack privilege tiers ---
 
-security.Bind(ref.component("feature_ui")) { privilege = "untrusted" }
-security.Bind(ref.component("vote_state")) { privilege = "untrusted" }
-security.Bind(ref.component("delete_user_fn")) { privilege = "privileged" }
+security.Label(ref.component("feature_ui")) { privilege = "untrusted" }
+security.Label(ref.component("vote_state")) { privilege = "untrusted" }
+security.Label(ref.component("delete_user_fn")) { privilege = "privileged" }
 
 # --- System-wide requirements & constraints ---
 
@@ -428,7 +428,6 @@ account_withdrawal_anonymization = ael.Requirement("account_withdrawal_anonymiza
 }
 
 cloudflare_workers_runtime = ael.Constraint("cloudflare_workers_runtime") {
-    aliases = ["constraint.vercel_nodejs_runtime"]
     title = "Cloudflare Workers runtime"
     statement = "Application runs Next.js 16 APIs through vinext on Cloudflare Workers, built with Node.js >=22.19.0 and pnpm 12.22.0, alongside Deno Edge Functions."
     category = "platform"

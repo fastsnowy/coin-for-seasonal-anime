@@ -5,7 +5,6 @@ import ael.ref
 # --- config ---
 
 app_env = ael.Config(ref.component("config"), "app_env") {
-    aliases = ["config.config::vercel_env"]
     title = "Deployment environment table selector"
     statement = "Switches Supabase queries between coins_prod/public_coins_prod and coins_dev/public_coins_dev via APP_ENV."
     set_at = "boot"
