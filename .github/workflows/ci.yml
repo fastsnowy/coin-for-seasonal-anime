@@ -38,12 +38,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version: "22"
-
       - name: Install AEL CLI
-        run: npm install -g @0xff-ai/ael@0.2.0
+        env:
+          AEL_VERSION: "0.3.0"
+          AEL_SHA256: 77fb50379f891f3ae3923cd16dbd9d64b5da8dfcbc3b19fc58583ac9240c4b4c
+        run: |
+          archive="$RUNNER_TEMP/ael.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" "https://github.com/0xff-ai/ael/releases/download/v${AEL_VERSION}/ael-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$AEL_SHA256  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ael-bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/ael-bin" ael
+          echo "$RUNNER_TEMP/ael-bin" >> "$GITHUB_PATH"
 
       - name: Run AEL check (PR)
         if: github.event_name == 'pull_request'
@@ -52,7 +57,7 @@ jobs:
         run: |
           git fetch origin "$GITHUB_BASE_REF"
           TARGET="$(git merge-base "origin/$GITHUB_BASE_REF" HEAD)" || exit 1
-          ael check --yes --strict --depth --base "$TARGET"
+          ael check --allow-spec-edit --strict --base "$TARGET"
           {
             echo "## AEL Architecture Diff"
             ael diff --base "$TARGET" HEAD || echo "AEL diff skipped (base spec unavailable or incompatible)."
@@ -60,7 +65,10 @@ jobs:
 
       - name: Run AEL check (Push)
         if: github.event_name != 'pull_request'
-        run: ael check --yes --strict --depth
+        run: ael check --allow-spec-edit --strict
+
+      - name: Run AEL vet
+        run: ael vet
 
   typecheck:
     name: Typecheck
