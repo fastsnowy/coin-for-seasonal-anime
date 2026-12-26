@@ -2,6 +2,7 @@
 
 import {
   atomBetCoinValue,
+  atomClearVote,
   atomHasUnsavedVote,
   atomLoadSavedVote,
   atomRestoreSavedVote,
@@ -23,6 +24,7 @@ export function AnimeSelector({ season, animeList }: { season: string; animeList
   const currentStatus = useAtomValue(atomBetCoinValue);
   const savedVote = useAtomValue(atomSavedVote);
   const hasUnsavedVote = useAtomValue(atomHasUnsavedVote);
+  const clearVote = useSetAtom(atomClearVote);
   const loadSavedVote = useSetAtom(atomLoadSavedVote);
   const restoreSavedVote = useSetAtom(atomRestoreSavedVote);
   const [isLoading, setIsLoading] = useState(false);
@@ -41,24 +43,27 @@ export function AnimeSelector({ season, animeList }: { season: string; animeList
     });
   });
 
+  // 入力内容はこのシーズンを表示している間だけ保持する
   useEffect(() => {
-    if (!hasSupabaseAuthCookieInHeader(document.cookie)) return;
     let cancelled = false;
-    setIsLoading(true);
-    getMyVoteAction(season)
-      .then((vote) => {
-        if (!cancelled && vote) applyVote(vote);
-      })
-      .catch(() => {
-        if (!cancelled) toast.error("前回の投票を読み込めませんでした。ページを再読み込みしてください");
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
+    if (hasSupabaseAuthCookieInHeader(document.cookie)) {
+      setIsLoading(true);
+      getMyVoteAction(season)
+        .then((vote) => {
+          if (!cancelled && vote) applyVote(vote);
+        })
+        .catch(() => {
+          if (!cancelled) toast.error("前回の投票を読み込めませんでした。ページを再読み込みしてください");
+        })
+        .finally(() => {
+          if (!cancelled) setIsLoading(false);
+        });
+    }
     return () => {
       cancelled = true;
+      clearVote();
     };
-  }, [season]);
+  }, [season, clearVote]);
 
   const resetHandler = () => {
     restoreSavedVote();

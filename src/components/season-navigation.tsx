@@ -17,14 +17,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getJSTDate } from "@/lib/date-utils";
-import {
-  atomClearVote,
-  atomHasUnsavedVote,
-} from "@/global/atom";
+import { atomHasUnsavedVote } from "@/global/atom";
 import { getCurrentSeason, type Season } from "@/lib/seasons";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { SeasonLoadingIndicator } from "./season-loading-indicator";
 
@@ -44,7 +41,6 @@ export default function SeasonNavigation() {
   const [isPending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const clearVote = useSetAtom(atomClearVote);
   const hasUnsavedVote = useAtomValue(atomHasUnsavedVote);
 
   const routeId = params?.id ?? null;
@@ -67,11 +63,6 @@ export default function SeasonNavigation() {
       setSelectedSeason(routeSeason);
     }
   }
-
-  useEffect(() => {
-    if (!routeYear || !routeSeason) return;
-    clearVote();
-  }, [routeYear, routeSeason, clearVote]);
 
   const years = Array.from(
     { length: thisYear - 1999 },

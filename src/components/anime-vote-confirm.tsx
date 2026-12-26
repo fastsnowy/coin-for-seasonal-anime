@@ -14,14 +14,13 @@ import {
 import { CoinStepper } from "@/components/coin-stepper";
 import {
   atomBetCoinValue,
-  atomClearVote,
   atomHasUnsavedVote,
   atomSavedVote,
 } from "@/global/atom";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ensureVoterSession, isAuthRateLimitError } from "@/lib/supabase/voter-session";
 import { createVoteAction } from "@/lib/vote-create-action";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import { ChevronRight, Coins } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -81,7 +80,6 @@ export function VoteConfirm({
   const betCoinValue = useAtomValue(atomBetCoinValue);
   const savedVote = useAtomValue(atomSavedVote);
   const hasUnsavedVote = useAtomValue(atomHasUnsavedVote);
-  const clearVote = useSetAtom(atomClearVote);
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedItems, setSubmittedItems] = useState<BetAnimes>([]);
@@ -119,7 +117,6 @@ export function VoteConfirm({
           });
         }
 
-        clearVote();
         router.push(`/results/${resultId}`);
       } else {
         setSubmittedItems([]);
