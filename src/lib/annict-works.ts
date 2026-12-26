@@ -9,7 +9,7 @@ export type Anime = {
   imageFallback?: string;
   watchersCount: number;
   officialSiteUrl?: string;
-  media: "TV" | "OVA" | "MOVIE" | "WEB";
+  media: "TV" | "OVA" | "MOVIE" | "WEB" | "OTHER";
   twitterUrl?: string;
 };
 
@@ -21,7 +21,7 @@ function toAnnictImageUrl(value: unknown): string | undefined {
   return url && !url.includes("no-image.jpg") ? url : undefined;
 }
 
-const MEDIA_TYPES = new Set<Anime["media"]>(["TV", "OVA", "MOVIE", "WEB"]);
+const MEDIA_TYPES = new Set<Anime["media"]>(["TV", "OVA", "MOVIE", "WEB", "OTHER"]);
 
 /** Annict の作品データを画面表示用に変換し、外部由来のURLを検証する */
 export function toAnime(work: AnnictWorks[number]): Anime | undefined {
@@ -31,7 +31,7 @@ export function toAnime(work: AnnictWorks[number]): Anime | undefined {
   return {
     id: work.annictId,
     title: typeof work.title === "string" ? work.title : "",
-    media: MEDIA_TYPES.has(work.media) ? work.media : "TV",
+    media: MEDIA_TYPES.has(work.media) ? work.media : "OTHER",
     watchersCount: Number.isFinite(work.watchersCount) ? work.watchersCount : 0,
     officialSiteUrl: toSafeHttpUrl(work.officialSiteUrl),
     twitterUrl: toSafeTwitterUsername(work.twitterUsername),

@@ -17,6 +17,8 @@ import {
   atomBetCoinValue,
   atomResetBetCoins,
 } from "@/global/atom";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { ensureVoterSession, isAuthRateLimitError } from "@/lib/supabase/voter-session";
 import { createVoteAction } from "@/lib/vote-create-action";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useResetAtom } from "jotai/utils";
@@ -36,6 +38,7 @@ const createVote = async (
   seasonName: string,
 ): Promise<{ resultId: string; deleteId: string } | null> => {
   try {
+    await ensureVoterSession(createSupabaseBrowserClient().auth);
     return await createVoteAction({
       seasonName,
       betAnimes: betCoinValue.map((item) => ({
@@ -45,7 +48,11 @@ const createVote = async (
     });
   } catch (error) {
     console.error("Failed to create vote:", error);
-    toast.error("エラーが発生しました");
+    toast.error(
+      isAuthRateLimitError(error)
+        ? "投票が混み合っています。時間をおいてもう一度お試しください"
+        : "投票できませんでした。もう一度お試しください",
+    );
     return null;
   }
 };

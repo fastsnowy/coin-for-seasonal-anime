@@ -1,11 +1,20 @@
 "use client";
 
+import {
+  filterAndSortAnime,
+  getDefaultSortOrder,
+  type MediaType,
+  type SortOrder,
+  type SortType,
+} from "@/lib/anime-list";
 import type { Anime } from "@/lib/annict-works";
-import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import { useDeferredValue, useMemo, useState } from "react";
 
 import { AnimeCard } from "./anime-card";
-import { AnimeFilter, type MediaType, type SortType } from "./anime-filter";
+import { AnimeFilter } from "./anime-filter";
 import { AnimeSelector } from "./anime-selector";
+import { Input } from "./ui/input";
 
 interface AnimeGridProps {
   animeList: Anime[];
@@ -17,65 +26,63 @@ interface AnimeGridProps {
 }
 
 export default function AnimeGrid({ animeList, coins }: AnimeGridProps) {
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [mediaType, setMediaType] = useState<MediaType>("all");
   const [sortBy, setSortBy] = useState<SortType>("coins");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
 
-  const filteredAndSortedAnimeList = useMemo(() => {
-    let filtered = animeList;
-    if (mediaType !== "all") {
-      filtered = filtered.filter((anime) => anime.media === mediaType);
-    }
+  const visibleAnimeList = useMemo(
+    () => filterAndSortAnime(animeList, coins, { query: deferredQuery, mediaType, sortBy, sortOrder }),
+    [animeList, coins, deferredQuery, mediaType, sortBy, sortOrder],
+  );
 
-    const sorted = [...filtered].sort((a, b) => {
-      let comparison = 0;
-      switch (sortBy) {
-        case "coins": {
-          const aCoins =
-            coins.find((c) => c.annict_id === a.id)?.total_coin_value || 0;
-          const bCoins =
-            coins.find((c) => c.annict_id === b.id)?.total_coin_value || 0;
-          comparison = bCoins - aCoins;
-          break;
-        }
-        case "watchers":
-          comparison = b.watchersCount - a.watchersCount;
-          break;
-        case "title":
-          comparison = a.title.localeCompare(b.title, "ja");
-          break;
-      }
-      return sortOrder === "desc" ? comparison : -comparison;
-    });
-
-    return sorted;
-  }, [animeList, coins, mediaType, sortBy, sortOrder]);
+  const handleSortChange = (value: SortType) => {
+    setSortBy(value);
+    setSortOrder(getDefaultSortOrder(value));
+  };
 
   const activeFilterCount =
     (mediaType !== "all" ? 1 : 0) +
     (sortBy !== "coins" ? 1 : 0) +
-    (sortOrder !== "desc" ? 1 : 0);
+    (sortOrder !== getDefaultSortOrder(sortBy) ? 1 : 0);
 
   return (
     <>
+      <div className="relative mb-3">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="作品名で検索"
+          aria-label="作品名で検索"
+          autoComplete="off"
+          className="pl-9"
+        />
+      </div>
+
       <div className="flex items-center justify-between mb-4 gap-3">
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {filteredAndSortedAnimeList.length} 作品
+        <p role="status" className="text-xs text-muted-foreground tabular-nums">
+          {visibleAnimeList.length} 作品
         </p>
         <AnimeFilter
           mediaType={mediaType}
           sortBy={sortBy}
           sortOrder={sortOrder}
           onMediaTypeChange={setMediaType}
-          onSortChange={setSortBy}
+          onSortChange={handleSortChange}
           onSortOrderChange={setSortOrder}
           activeFilterCount={activeFilterCount}
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-28">
-        {filteredAndSortedAnimeList.length > 0 ? (
-          filteredAndSortedAnimeList.map((anime) => (
+        {visibleAnimeList.length > 0 ? (
+          visibleAnimeList.map((anime) => (
             <AnimeCard work={anime} key={anime.id} coins={coins} />
           ))
         ) : (

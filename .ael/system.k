@@ -93,6 +93,7 @@ impl.Bind(ref.component("anime_domain")) {
         impl.glob("src/app/types/**", "Raw Annict GraphQL response type definitions"),
         impl.glob("src/gql/**", "Validated Annict GraphQL query builders"),
         impl.glob("src/lib/annict-works.ts", "Pure normalization of untrusted Annict work records"),
+        impl.glob("src/lib/anime-list.ts", "Title search, media filter, and sort order of the seasonal anime list"),
         impl.glob("src/lib/safe-url.ts", "HTTP(S), Twitter username, and CSS URL sanitization"),
         impl.glob("src/lib/seasons.ts", "Current, next, and past anime season resolution"),
         impl.glob("src/lib/date-utils.ts", "Asia/Tokyo timezone conversion helper"),
@@ -182,7 +183,7 @@ supabase_client = ael.Component("supabase_client") {
 
 impl.Bind(ref.component("supabase_client")) {
     owns = [
-        impl.glob("src/lib/supabase/**", "Browser and server Supabase SSR client factories"),
+        impl.glob("src/lib/supabase/**", "Browser and server Supabase SSR client factories and voter session provisioning"),
         impl.glob("src/lib/supabaseClient.ts", "Legacy re-export of the server Supabase client factory"),
         impl.glob("src/lib/schema.ts", "Generated PostgreSQL Database, table, and view types"),
         impl.glob("src/proxy.ts", "Next.js request proxy refreshing existing Supabase sessions"),
