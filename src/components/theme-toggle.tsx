@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
 
 const options = [
   { value: "light", label: "ライト", icon: Sun },
@@ -18,16 +17,7 @@ const options = [
 ] as const;
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) {
-    return <div className={cn("h-8 w-8", className)} />;
-  }
-
-  const CurrentIcon = resolvedTheme === "dark" ? Moon : Sun;
+  const { theme, setTheme } = useTheme();
 
   return (
     <DropdownMenu>
@@ -41,7 +31,8 @@ export function ThemeToggle({ className }: { className?: string }) {
           )}
           aria-label="テーマ切り替え"
         >
-          <CurrentIcon className="h-4 w-4" />
+          <Sun className="h-4 w-4 dark:hidden" />
+          <Moon className="hidden h-4 w-4 dark:block" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-36">

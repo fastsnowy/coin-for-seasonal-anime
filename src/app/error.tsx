@@ -4,19 +4,13 @@ import { Button } from "@/components/ui/button";
 import { siteName } from "@/config/constant";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
 
 export default function ErrorPage({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
   return (
     <main className="min-h-dvh bg-background">
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl">
