@@ -2,8 +2,7 @@
 
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { hasSupabaseAuthCookieInHeader } from "@/lib/supabase/cookies";
-import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { UserMenuClient } from "./user-menu-client";
 import { getUserDisplayName } from "./vote-history-model";
 
@@ -39,59 +38,26 @@ function toMenuUserState(
   };
 }
 
-const subscribeNoop = () => () => {};
-const getClientHasAuthCookie = () =>
-  hasSupabaseAuthCookieInHeader(document.cookie);
-const getServerHasAuthCookie = () => false;
-
 export function UserMenu() {
-  const pathname = usePathname();
-  const hasAuthCookie = useSyncExternalStore(
-    subscribeNoop,
-    getClientHasAuthCookie,
-    getServerHasAuthCookie,
-  );
   const [state, setState] = useState<MenuUserState>(GUEST_USER_STATE);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 画面遷移のたびにログイン状態を取得し直すため
-  useEffect(() => {
-    // サーバー側で cookies() を読むと公開ページの静的生成・ISR が無効化されるため、
-    // 認証 Cookie が存在する場合のみクライアントからセッションを取得する。
-    if (!hasAuthCookie) {
+  // サーバー側で cookies() を読むと公開ページの静的生成・ISR が無効化されるため、
+  // メニューを開いたときにクライアントでログイン状態を確認する
+  const refreshUser = async () => {
+    if (!hasSupabaseAuthCookieInHeader(document.cookie)) {
+      setState(GUEST_USER_STATE);
       return;
     }
-
-    let cancelled = false;
-    const supabase = createSupabaseBrowserClient();
-
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!cancelled) {
-        setState(toMenuUserState(user));
-      }
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!cancelled) {
-        setState(toMenuUserState(session?.user ?? null));
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      subscription.unsubscribe();
-    };
-  }, [hasAuthCookie, pathname]);
-
-  const activeState = hasAuthCookie ? state : GUEST_USER_STATE;
+    const { data } = await createSupabaseBrowserClient().auth.getSession();
+    setState(toMenuUserState(data.session?.user ?? null));
+  };
 
   return (
     <UserMenuClient
-      isLoggedIn={activeState.isLoggedIn}
-      isAnonymous={activeState.isAnonymous}
-      displayName={activeState.displayName}
-      avatarUrl={activeState.avatarUrl}
+      {...state}
+      onOpenChange={(open) => {
+        if (open) void refreshUser();
+      }}
       onSignedOut={() => setState(GUEST_USER_STATE)}
     />
   );

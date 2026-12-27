@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Coins, Minus, Plus } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 export interface NumberInputProps {
   stepper?: number;
@@ -14,9 +14,11 @@ export interface NumberInputProps {
   onValueChange?: (value: number | undefined) => void;
 }
 
-function prefersReducedMotion() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function replayCoinBounce(element: HTMLElement | null) {
+  if (!element) return;
+  element.classList.remove("animate-coin-bounce");
+  void element.offsetWidth;
+  element.classList.add("animate-coin-bounce");
 }
 
 export const NumberInput = ({
@@ -32,29 +34,15 @@ export const NumberInput = ({
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const value = isControlled ? controlledValue : uncontrolledValue;
   const coinRef = useRef<HTMLDivElement>(null);
-  const prevRef = useRef(value);
 
-  const update = useCallback(
-    (next: number) => {
-      const clamped = Math.max(min, Math.min(max, next));
-      if (!isControlled) {
-        setUncontrolledValue(clamped);
-      }
-      onValueChange?.(clamped);
-    },
-    [isControlled, min, max, onValueChange],
-  );
-
-  useEffect(() => {
-    if (value !== prevRef.current && value > 0 && coinRef.current) {
-      if (!prefersReducedMotion()) {
-        coinRef.current.classList.remove("animate-coin-bounce");
-        void coinRef.current.offsetWidth;
-        coinRef.current.classList.add("animate-coin-bounce");
-      }
+  const update = (next: number) => {
+    const clamped = Math.max(min, Math.min(max, next));
+    if (!isControlled) {
+      setUncontrolledValue(clamped);
     }
-    prevRef.current = value;
-  }, [value]);
+    onValueChange?.(clamped);
+    if (clamped > 0) replayCoinBounce(coinRef.current);
+  };
 
   const isActive = value > 0;
 
@@ -77,22 +65,23 @@ export const NumberInput = ({
       </button>
 
       <div
-        ref={coinRef}
         className={cn(
-          "flex min-w-14 items-center justify-center gap-1.5 transition-opacity duration-200",
+          "min-w-14 transition-opacity duration-200",
           isActive ? "opacity-100" : "opacity-35",
         )}
       >
-        <Coins className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span
-          className={cn(
-            "text-base font-bold tabular-nums transition-colors duration-200",
-            isActive ? "text-coin" : "text-muted-foreground",
-          )}
-          aria-live="polite"
-        >
-          {value}
-        </span>
+        <div ref={coinRef} className="flex items-center justify-center gap-1.5">
+          <Coins className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span
+            className={cn(
+              "text-base font-bold tabular-nums transition-colors duration-200",
+              isActive ? "text-coin" : "text-muted-foreground",
+            )}
+            aria-live="polite"
+          >
+            {value}
+          </span>
+        </div>
       </div>
 
       <button

@@ -18,6 +18,7 @@ interface UserMenuClientProps {
   isAnonymous: boolean;
   displayName?: string;
   avatarUrl?: string;
+  onOpenChange?: (open: boolean) => void;
   onSignedOut?: () => void;
 }
 
@@ -26,10 +27,11 @@ export function UserMenuClient({
   isAnonymous,
   displayName,
   avatarUrl,
+  onOpenChange,
   onSignedOut,
 }: UserMenuClientProps) {
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8">
           <User className="h-4 w-4" />
