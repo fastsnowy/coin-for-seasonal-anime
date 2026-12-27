@@ -26,8 +26,7 @@ pnpm exec supabase start
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<Supabase の Publishable key または anon key>
 ANNICT_TOKEN=<Annict の個人用アクセストークン>
-# 任意: 公式サイト画像プロキシ (/api/og-image) の署名鍵。未設定なら ANNICT_TOKEN から派生し、
-# どちらも無ければプロセス毎のランダム値になる。本番では複数インスタンスでも URL が一致するよう必ず明示的に設定する (未設定だと ANNICT_TOKEN のローテーションでキャッシュ済みのプロキシ URL が無効になる)。
+# ローカルでは任意、本番では必須: 公式サイト画像プロキシ (/api/og-image) の署名鍵
 OG_IMAGE_PROXY_SECRET=<十分に長いランダム文字列>
 ```
 
@@ -43,4 +42,4 @@ pnpm dev
 
 本番モードでは `APP_URL` も `https://anicoy.party` に固定され、`https:` 以外のオリジンは拒否されます。ログイン後のリダイレクト先が本番になるため、OAuth と認証コールバックの確認には `pnpm dev`（`http://localhost:3000`）を使ってください。
 
-動作確認には `pnpm test` と `pnpm typecheck` を使います。既存の Supabase 環境へ変更を反映する手順は[移行ガイド](../SUPABASE_MIGRATION.md)を参照してください。
+動作確認には `pnpm test` と `pnpm typecheck` を使います。DB スキーマの変更と本番への適用手順は[Supabase マイグレーション](../SUPABASE_MIGRATION.md)を参照してください。

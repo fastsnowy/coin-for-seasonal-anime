@@ -6,7 +6,7 @@ Worker 名、独自ドメイン、環境変数、R2、Durable Objects は `cloud
 
 ## 必要なプラン
 
-Workers Paid（月額 5 ドル〜）を使います。Free は 1 リクエストあたり CPU 10ms、外部リクエスト 50 件が上限で、共有画像の生成と、公式サイト画像を多数取得するシーズンページが上限を超えるためです。
+Workers Paid（月額 5 ドル〜）を使います。
 
 ## Workers Builds の設定
 
@@ -30,6 +30,8 @@ Build variables and secrets に次を設定します。
 
 `ANNICT_TOKEN` と `OG_IMAGE_PROXY_SECRET`（十分に長いランダム文字列）は Worker の Settings → Variables and Secrets で管理します。`--secrets-file` なしのデプロイでは、登録済みの値が引き継がれます。
 
+アクセス解析には Cloudflare Web Analytics を使います。ダッシュボードで `anicoy.party` を対象に有効にします。
+
 ## プレビュー環境
 
 `main` 以外のブランチへ push すると、Worker Previews がブランチごとの環境を作り、`workers.dev` の URL を PR にコメントします。表示と匿名投票の確認に使います。
@@ -39,42 +41,35 @@ Build variables and secrets に次を設定します。
 本番との違いは次のとおりです。
 
 - 投票の読み書きには `coins_dev` を使う。Supabase のプロジェクトは本番と共通のため、匿名ユーザーは本番の利用者一覧に追加される。
-- 応答キャッシュ（R2 と Durable Object）を使わない。名前で指定した Durable Object はプレビューからでも本番のものにつながり、本番のキャッシュを書き換えるおそれがあるため。
+- 応答キャッシュ（R2 と Durable Object）を使わない。
 - `APP_URL` は本番のまま。ログインすると `https://anicoy.party` へ移動するため、ログインは `pnpm dev` で確認する。
 - URL は公開される。閲覧者を限定する場合は Cloudflare Access を設定する。
 
-## Vercel からの切り替え
+## Supabase Auth の設定
 
-`main` へマージすると Vercel がリダイレクト専用になります。必ず Cloudflare 側の動作確認を終えてからマージします。
+| 項目 | 値 |
+| --- | --- |
+| Site URL | `https://anicoy.party` |
+| リダイレクト許可リスト | `https://anicoy.party/auth/callback` |
+| `annict` プロバイダーの userinfo URL | `https://anicoy.party/api/annict-userinfo` |
 
-1. Supabase Auth のリダイレクト許可リストに `https://anicoy.party/auth/callback` を追加する。旧 URL はまだ残す。
-2. 本番の値で Worker をデプロイする。
+DB スキーマの適用手順は[Supabase マイグレーション](../SUPABASE_MIGRATION.md)を参照してください。
 
-   ```bash
-   pnpm exec cf auth login
-   export NEXT_PUBLIC_SUPABASE_URL=... NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   pnpm run deploy --secrets-file <ANNICT_TOKEN と OG_IMAGE_PROXY_SECRET を書いたファイル>
-   ```
+## 手動デプロイ
 
-3. `https://anicoy.party` でシーズン一覧、匿名投票、結果ページ、共有画像を確認する。
-4. Supabase の `annict` プロバイダーの userinfo URL を `https://anicoy.party/api/annict-userinfo` に、Site URL を `https://anicoy.party` に変更し、Annict ログインを確認する。旧 URL のままだと、リダイレクト時に認証ヘッダーが失われてログインできなくなる。
-5. Cloudflare Web Analytics を `anicoy.party` で有効にする。
-6. Vercel のプレビュー URL で、セッションの有無による分岐を確認する。Cookie ありで 308 が返る場合は、投票履歴を引き継げなくなるためマージしない。
-
-   ```bash
-   curl -sI <プレビュー URL>/my-votes                                 # 308
-   curl -sI -H 'cookie: sb-x-auth-token=x' <プレビュー URL>/my-votes   # 200
-   ```
-
-7. 旧 URL で匿名投票をしておく。`main` へマージした後、同じブラウザで旧 URL の `/my-votes` を開き、`https://anicoy.party` に履歴が表示されることを確認する。
+```bash
+pnpm exec cf auth login
+export NEXT_PUBLIC_SUPABASE_URL=... NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+pnpm run deploy --secrets-file <ANNICT_TOKEN と OG_IMAGE_PROXY_SECRET を書いたファイル>
+```
 
 ## セッションの引き継ぎ
 
-Cookie はドメインをまたいで使えないため、旧 URL を開いた利用者のセッションを新ドメインへ渡します。匿名の利用者も、同じユーザーのまま投票履歴の表示と削除ができます。
+旧 URL を開いた利用者のセッションを新ドメインへ渡します。匿名の利用者も、同じユーザーのまま投票履歴の表示と削除ができます。
 
 1. Vercel は、セッション Cookie がなければ 308 で転送し、あれば `legacy-domain/handoff.html` を返す。
-2. `handoff.html` が Cookie の値を `https://anicoy.party/auth/handoff` へ POST する。旧 Cookie は再試行のため 10 分だけ残す。
-3. `/auth/handoff` は旧ドメインからの POST だけを受け付け、同一オリジンで送信し直させる。別サイトからの POST には `SameSite=Lax` の Cookie が付かず、既存セッションの有無を判定できないため。
+2. `handoff.html` が Cookie の値を `https://anicoy.party/auth/handoff` へ POST する。旧 Cookie は 10 分後に失効する。
+3. `/auth/handoff` は旧ドメインからの POST を受けると、同一オリジンで送信し直させる。旧ドメインと自サイト以外からの POST は拒否する。
 4. 新ドメインにセッションがなければ保存し、元のパスへ移動させる。すでにあれば上書きしない。
 
 トークンは URL に含めません。旧 URL を同じブラウザで開かなかった場合、Cookie を消した場合、新ドメインで先に投票やログインをした場合は引き継がれません。引き継ぎを続ける間は Vercel のプロジェクトを残します。

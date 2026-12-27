@@ -13,8 +13,9 @@ Anicoy（旧 coin-for-seasonal-anime）は、シーズンごとに気になる�
 - [使い方](./docs/usage.md)
 - [技術構成](./docs/architecture.md)
 - [ローカル開発と環境変数の設定](./docs/local-development.md)
-- [デプロイと Vercel からの切り替え](./docs/deployment.md)
-- [Supabase の移行手順](./SUPABASE_MIGRATION.md)
+- [デプロイ](./docs/deployment.md)
+- [Supabase マイグレーション](./SUPABASE_MIGRATION.md)
+- [セキュリティ](./docs/security.md)
 
 ## Quickstart
 
