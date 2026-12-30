@@ -1,7 +1,7 @@
 "use client";
 
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import { siteName } from "@/config/constant";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";
 
@@ -12,40 +12,42 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <main className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="container mx-auto flex h-12 max-w-4xl items-center px-4">
-          <Link
-            href="/"
-            className="truncate text-sm font-bold transition-colors hover:text-foreground/80"
-          >
-            {siteName}
-          </Link>
+    <>
+      <SiteHeader />
+      <main id="main-content" className="flex-1 bg-background px-safe">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-md flex-col items-center justify-center gap-6 py-16 text-center">
+            <CircleAlert
+              className="size-12 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <div className="space-y-2">
+              <h1 className="text-2xl font-bold tracking-tight leading-tight md:text-3xl">
+                問題が発生しました
+              </h1>
+              <p
+                className="text-sm leading-relaxed text-muted-foreground"
+                role="alert"
+              >
+                ページの表示に失敗しました。再試行するか、トップページへ戻ってください。
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button type="button" onClick={reset}>
+                再試行
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/">トップページへ戻る</Link>
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/my-votes" prefetch={false}>
+                  投票履歴
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
-      </header>
-      <div className="flex flex-col items-center justify-center gap-6 px-4 py-24">
-        <CircleAlert
-          className="h-12 w-12 text-muted-foreground/50"
-          aria-hidden="true"
-        />
-        <div className="space-y-2 text-center">
-          <h1 className="text-xl font-bold">問題が発生しました</h1>
-          <p className="text-sm text-muted-foreground" role="alert">
-            ページの表示に失敗しました。再試行するか、トップページへ戻ってください。
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button type="button" onClick={reset}>
-            再試行
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/">ホームへ戻る</Link>
-          </Button>
-          <Button asChild variant="ghost">
-            <Link href="/my-votes" prefetch={false}>投票履歴</Link>
-          </Button>
-        </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

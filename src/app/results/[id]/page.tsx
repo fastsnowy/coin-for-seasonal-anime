@@ -160,41 +160,56 @@ export default async function ResultDetailPage({
   const shareText = `${seasonText}に合計${totalCoins}枚のコインを賭けました！ #anicoy`;
 
   return (
-    <main className="min-h-dvh bg-background">
-      <SiteHeader maxWidth="max-w-4xl" />
+    <>
+      <SiteHeader />
+      <main id="main-content" className="flex-1 bg-background px-safe">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+          <Breadcrumb items={[{ label: "投票結果" }]} />
 
-      <div className="container mx-auto max-w-4xl px-4 py-6 pb-20">
-        <Breadcrumb items={[{ label: "投票結果" }]} />
+          <div className="mt-6 mb-8 space-y-2 text-center">
+            <p className="text-xs font-semibold tabular-nums text-muted-foreground">
+              {seasonText}
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight leading-tight md:text-3xl">
+              <span className="px-1 tabular-nums text-coin">
+                {totalCoins.toLocaleString()}枚
+              </span>
+              のコインを賭けました
+            </h1>
+          </div>
 
-        <div className="mt-8 mb-10 text-center space-y-2">
-          <p className="text-xs font-bold text-muted-foreground tracking-widest uppercase opacity-70">
-            {seasonText}
-          </p>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-            <span className="text-coin px-1">{totalCoins}枚</span>
-            のコインを賭けました！
-          </h1>
-        </div>
+          <section aria-labelledby="voted-works-heading">
+            <h2 id="voted-works-heading" className="sr-only">
+              投票した作品
+            </h2>
+            <ResultsClient
+              animeList={animeList}
+              coins={coins}
+              votedCoins={data}
+            />
+          </section>
 
-        <ResultsClient
-          animeList={animeList}
-          coins={coins}
-          votedCoins={data}
-        />
-
-        <div className="mt-16 pt-10 border-t border-border/50">
-          <div className="flex flex-col items-center gap-8">
-            <div className="flex flex-col items-center gap-4 w-full">
-              <p className="text-sm font-bold text-muted-foreground">
+          <section
+            aria-labelledby="share-result-heading"
+            className="mt-12"
+          >
+            <div className="flex flex-col items-center gap-4">
+              <h2
+                id="share-result-heading"
+                className="text-base font-semibold leading-snug text-foreground"
+              >
                 この結果をシェアする
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <ShareButtons shareText={shareText} imageUrl={resultImagePath(validId, data)} />
+              </h2>
+              <div className="flex w-full flex-wrap items-center justify-center gap-3">
+                <ShareButtons
+                  shareText={shareText}
+                  imageUrl={resultImagePath(validId, data)}
+                />
               </div>
             </div>
-          </div>
+          </section>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

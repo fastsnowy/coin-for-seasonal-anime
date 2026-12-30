@@ -56,7 +56,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" suppressHydrationWarning>
-      <body className={`${fontDisplay.variable} antialiased`}>
+      <body className={`${fontDisplay.variable} flex min-h-dvh flex-col antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

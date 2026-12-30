@@ -10,27 +10,35 @@ interface BreadcrumbItem {
 
 export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="パンくずリスト" className="mb-3">
-      <ol className="flex items-center gap-1 text-xs text-muted-foreground">
+    <nav aria-label="パンくずリスト" className="mb-4">
+      <ol className="flex flex-wrap items-center gap-1 text-xs leading-normal text-muted-foreground">
         <li>
           <Link
             href="/"
             aria-label="ホーム"
-            className="flex items-center gap-1 transition-colors hover:text-foreground"
+            className="touch-target -ml-1 inline-flex min-h-11 items-center gap-1 rounded-md px-1 transition-colors hover:text-foreground"
           >
-            <Home className="h-3 w-3" aria-hidden="true" />
+            <Home className="size-4 sm:size-3" aria-hidden="true" />
             <span className="hidden sm:inline">ホーム</span>
           </Link>
         </li>
         {items.map((item, i) => (
-          <li key={item.label} className="flex items-center gap-1">
-            <ChevronRight className="h-3 w-3 shrink-0" />
+          <li key={item.label} className="flex min-w-0 items-center gap-1">
+            <ChevronRight className="size-3 shrink-0" aria-hidden="true" />
             {item.href && i < items.length - 1 ? (
-              <Link href={item.href} className="hover:text-foreground transition-colors">
+              <Link
+                href={item.href}
+                className="inline-flex min-h-11 items-center truncate rounded-md px-1 tabular-nums transition-colors hover:text-foreground"
+              >
                 {item.label}
               </Link>
             ) : (
-              <span className="text-foreground font-medium">{item.label}</span>
+              <span
+                aria-current="page"
+                className="inline-flex min-h-11 items-center truncate px-1 font-medium tabular-nums text-foreground"
+              >
+                {item.label}
+              </span>
             )}
           </li>
         ))}

@@ -33,14 +33,14 @@ export function DeleteAccountDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-xl">退会しますか？</DialogTitle>
-          <DialogDescription className="text-sm leading-relaxed pt-2">
+          <DialogTitle>退会しますか？</DialogTitle>
+          <DialogDescription>
             退会すると現在のアカウントでは投票履歴にアクセスできなくなります。
             <br />
             投票データは匿名として保持されますが、再登録しても過去の投票履歴は引き継がれません。
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2">
+        <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline" disabled={isSubmitting}>
               キャンセル
@@ -50,6 +50,7 @@ export function DeleteAccountDialog() {
             type="button"
             variant="destructive"
             disabled={isSubmitting}
+            aria-busy={isSubmitting}
             onClick={async () => {
               if (isSubmitting) return;
               setIsSubmitting(true);

@@ -28,44 +28,49 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="min-h-dvh bg-background">
-      <SiteHeader maxWidth="max-w-4xl" />
+    <>
+      <SiteHeader />
+      <main id="main-content" className="flex-1 bg-background px-safe">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+          <Breadcrumb items={[{ label: "ログイン" }]} />
 
-      <div className="container mx-auto max-w-md px-4 py-6">
-        <Breadcrumb items={[{ label: "ログイン" }]} />
+          <div className="mx-auto max-w-md pt-8">
+            <div className="mb-6 space-y-2 text-center">
+              <h1 className="text-2xl font-bold tracking-tight leading-tight md:text-3xl">
+                ログイン
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                連携済みのAnnictアカウントでログインします
+              </p>
+            </div>
 
-        <div className="py-10 text-center">
-          <h1 className="mb-2 text-2xl font-extrabold tracking-tight">
-            ログイン
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            連携済みのAnnictアカウントでログインします
-          </p>
-        </div>
+            {params.error && (
+              <Alert variant="destructive" className="mb-6">
+                <AlertDescription>
+                  {getAuthErrorMessage(params.error)}
+                </AlertDescription>
+              </Alert>
+            )}
 
-        {params.error && (
-          <Alert variant="destructive" className="mb-6">
-            <AlertDescription>{getAuthErrorMessage(params.error)}</AlertDescription>
-          </Alert>
-        )}
+            <AnnictOAuthButton mode="login" nextPath={nextPath} />
 
-        <AnnictOAuthButton mode="login" nextPath={nextPath} />
-
-        {user?.is_anonymous && (
-          <div className="mt-8 rounded-lg border border-border bg-muted/50 p-4">
-            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
-              まだAnnictアカウントを連携していない場合は、アカウント連携ページから現在の投票履歴を引き継ぐことができます。
-            </p>
-            <Link
-              href="/link"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-            >
-              <LinkIcon className="h-3.5 w-3.5" />
-              アカウント連携ページへ
-            </Link>
+            {user?.is_anonymous && (
+              <div className="mt-8">
+                <p className="mb-2 text-xs leading-normal text-muted-foreground">
+                  まだAnnictアカウントを連携していない場合は、アカウント連携ページから現在の投票履歴を引き継ぐことができます。
+                </p>
+                <Link
+                  href="/link"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  <LinkIcon className="size-4" aria-hidden="true" />
+                  アカウント連携ページへ
+                </Link>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </>
   );
 }

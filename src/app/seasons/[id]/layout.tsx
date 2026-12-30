@@ -7,13 +7,13 @@ export default function SeasonLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-dvh bg-background">
-      <SiteHeader maxWidth="max-w-5xl">
-        <div className="flex-1 overflow-x-auto no-scrollbar">
-          <SeasonNavigation />
-        </div>
+    <>
+      <SiteHeader>
+        <SeasonNavigation />
       </SiteHeader>
-      {children}
-    </main>
+      <main id="main-content" className="flex-1 bg-background px-safe">
+        {children}
+      </main>
+    </>
   );
 }

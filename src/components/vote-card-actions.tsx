@@ -12,7 +12,15 @@ import {
 } from "./ui/dropdown-menu";
 import { VoteDeleteDialog } from "./vote-delete";
 
-export function VoteCardActions({ createdId, season }: { createdId: string; season: string }) {
+export function VoteCardActions({
+  createdId,
+  season,
+  seasonLabel,
+}: {
+  createdId: string;
+  season: string;
+  seasonLabel?: string;
+}) {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
@@ -21,25 +29,26 @@ export function VoteCardActions({ createdId, season }: { createdId: string; seas
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-muted-foreground"
+            size="icon-sm"
+            aria-label={seasonLabel ? `${seasonLabel}の投票メニュー` : "投票メニュー"}
+            className="text-muted-foreground hover:text-foreground"
           >
-            <MoreHorizontal className="h-4 w-4" />
-            <span className="sr-only">メニュー</span>
+            <MoreHorizontal className="size-4" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
-            <Link href={`/seasons/${season}`} prefetch={false}>
-              <Pencil className="h-4 w-4 mr-2" />
+            <Link href={`/seasons/${season}`} prefetch={false} className="cursor-pointer">
+              <Pencil className="size-4" aria-hidden="true" />
               編集
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
+            variant="destructive"
+            className="cursor-pointer"
             onSelect={() => setDeleteOpen(true)}
           >
-            <Trash2 className="h-4 w-4 mr-2" />
+            <Trash2 className="size-4" aria-hidden="true" />
             削除
           </DropdownMenuItem>
         </DropdownMenuContent>

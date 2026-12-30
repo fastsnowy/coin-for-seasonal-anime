@@ -1,12 +1,12 @@
 "use client";
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VoteHistoryList } from "@/components/vote-history-list";
 import type {
   SeasonSummary,
   VoteGroup,
 } from "@/components/vote-history-model";
 import type { Anime } from "@/lib/annict-works";
-import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -65,68 +65,66 @@ export function VoteHistoryBrowser({
 
   return (
     <section className="mt-8" aria-label="投票履歴一覧">
-      <div className="flex items-center gap-4 overflow-x-auto border-b border-border hide-scrollbar">
-        <FilterTab
-          active={effectiveSeason === "all"}
-          onClick={() => setSelectedSeason("all")}
-          label="すべて"
-          count={groups.length}
-        />
-        {seasonSummaries.map((season) => (
-          <FilterTab
-            key={season.season}
-            active={effectiveSeason === season.season}
-            onClick={() => setSelectedSeason(season.season)}
-            label={season.seasonLabel}
-            count={season.voteCount}
-          />
-        ))}
-      </div>
+      <Tabs
+        value={effectiveSeason}
+        onValueChange={setSelectedSeason}
+        className="gap-0"
+      >
+        <div className="overflow-x-auto pb-2 hide-scrollbar">
+          <TabsList aria-label="シーズン絞り込み">
+            <TabsTrigger value="all" className="text-xs sm:text-sm">
+              すべて
+              <span className="text-xs tabular-nums text-muted-foreground">
+                ({groups.length})
+              </span>
+            </TabsTrigger>
+            {seasonSummaries.map((season) => (
+              <TabsTrigger
+                key={season.season}
+                value={season.season}
+                className="text-xs tabular-nums sm:text-sm"
+              >
+                {season.seasonLabel}
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  ({season.voteCount})
+                </span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+      </Tabs>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs text-muted-foreground">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
-          <span>
+          <span role="status" aria-live="polite">
             {filteredStats.voteCount}件の投票 · {filteredStats.uniqueWorks}作品 ·
             計{filteredStats.totalCoins.toLocaleString()}枚
           </span>
           {activeSeasonSummary && (
             <Link
               href={`/seasons/${activeSeasonSummary.season}`}
-              className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-coin"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md px-1 font-medium text-primary underline-offset-4 hover:underline"
             >
               {activeSeasonSummary.seasonLabel}のアニメ一覧
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           )}
         </div>
 
-        <div
-          className="flex items-center gap-3"
-          role="group"
-          aria-label="並び順"
+        <Tabs
+          value={sortBy}
+          onValueChange={(v) => setSortBy(v as SortMode)}
+          className="gap-0"
         >
-          {(
-            [
-              { id: "newest", label: "新しい順" },
-              { id: "coins", label: "コインが多い順" },
-            ] as const
-          ).map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setSortBy(option.id)}
-              aria-pressed={sortBy === option.id}
-              className={cn(
-                "transition-colors",
-                sortBy === option.id
-                  ? "font-semibold text-foreground underline underline-offset-4"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+          <TabsList aria-label="並び順">
+            <TabsTrigger value="newest" className="text-xs">
+              新しい順
+            </TabsTrigger>
+            <TabsTrigger value="coins" className="text-xs">
+              コインが多い順
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       <VoteHistoryList
@@ -135,36 +133,5 @@ export function VoteHistoryBrowser({
         showDeleteAction
       />
     </section>
-  );
-}
-
-function FilterTab({
-  active,
-  onClick,
-  label,
-  count,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  count: number;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "-mb-px shrink-0 border-b-2 py-2.5 text-xs transition-colors sm:text-sm",
-        active
-          ? "border-primary font-semibold text-foreground"
-          : "border-transparent text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {label}
-      <span className="ml-1.5 text-[11px] tabular-nums text-muted-foreground">
-        ({count})
-      </span>
-    </button>
   );
 }

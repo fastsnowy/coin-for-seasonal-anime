@@ -48,35 +48,40 @@ export function AnimeCard({
   return (
     <div
       className={cn(
-        "group overflow-hidden rounded-xl duration-300",
-        "border border-border bg-card",
-        "transition-[border-color,box-shadow]",
+        "group flex flex-col overflow-hidden rounded-lg border border-border bg-card duration-200",
+        "transition-[border-color,box-shadow] motion-reduce:transition-none",
         hasVote
-          ? "border-coin/25 shadow-[0_0_20px_-5px] shadow-coin/10"
-          : "hover:border-border/80 hover:shadow-lg hover:shadow-black/10",
+          ? "border-coin/30"
+          : "hover:border-input hover:shadow-sm",
       )}
     >
       <a
         href={work.officialSiteUrl ?? `https://annict.com/works/${work.id}`}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={
+          work.officialSiteUrl
+            ? `${work.title}の公式サイトを開く`
+            : `${work.title}のAnnictページを開く`
+        }
         className="relative block"
       >
         <AspectRatio ratio={16 / 9} className="overflow-hidden bg-muted">
           <Thumbnail
             src={work.image}
             fallbackSrc={work.imageFallback}
-            alt={work.title}
+            alt=""
             width={320}
             height={180}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </AspectRatio>
         {coinValue > 0 && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs backdrop-blur-sm">
-            <Coins className="h-3 w-3 text-coin" aria-hidden="true" />
+          <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/75 px-2 py-1 text-xs backdrop-blur-sm">
+            <Coins className="size-3 text-amber-300" aria-hidden="true" />
+            <span className="sr-only">総コイン数 </span>
             <span className="font-semibold text-white tabular-nums">
               {coinValue.toLocaleString()}
             </span>
@@ -84,16 +89,13 @@ export function AnimeCard({
         )}
       </a>
 
-      <div className="space-y-2 p-3">
-        <h3 className="line-clamp-2 min-h-[2.5em] text-sm leading-snug font-semibold">
+      <div className="flex flex-1 flex-col justify-between space-y-3 p-4">
+        <h3 className="line-clamp-2 min-h-[2.75rem] text-sm leading-snug font-semibold">
           {work.title}
         </h3>
 
-        <div className="flex items-center gap-1.5">
-          <Badge
-            variant="secondary"
-            className="h-[18px] px-1.5 py-0 text-[10px] font-medium"
-          >
+        <div className="flex items-center gap-2">
+          <Badge variant="secondary" className="rounded-sm">
             {work.media}
           </Badge>
           {work.twitterUrl && (
@@ -102,9 +104,13 @@ export function AnimeCard({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${work.title}のX`}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors hover:bg-muted"
+              className="touch-target inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
-              <Icon icon="fa6-brands:x-twitter" className="h-3 w-3" />
+              <Icon
+                icon="fa6-brands:x-twitter"
+                aria-hidden="true"
+                className="size-3.5"
+              />
             </Link>
           )}
           <Link
@@ -112,12 +118,17 @@ export function AnimeCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${work.title}のAnnictページ`}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md transition-colors hover:bg-muted"
+            className="touch-target inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
-            <Icon icon="uil:letter-english-a" className="h-3.5 w-3.5" />
+            <Icon
+              icon="uil:letter-english-a"
+              aria-hidden="true"
+              className="size-4"
+            />
           </Link>
           <div className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-            <Eye className="h-3 w-3" aria-hidden="true" />
+            <Eye className="size-3.5" aria-hidden="true" />
+            <span className="sr-only">視聴者数 </span>
             <span className="tabular-nums">
               {work.watchersCount.toLocaleString()}
             </span>
@@ -125,17 +136,17 @@ export function AnimeCard({
         </div>
       </div>
 
-      <div className="border-t border-border/50 px-3 pt-1 pb-3">
+      <div className="px-4 pb-4">
         {isVoted ? (
           <div
             className={cn(
-              "flex items-center justify-center gap-2 rounded-lg py-2.5",
-              hasVote ? "bg-coin-muted" : "bg-muted/50",
+              "flex min-h-11 items-center justify-center gap-2 rounded-md px-3 py-2",
+              hasVote ? "bg-coin-muted" : "bg-muted",
             )}
           >
             <Coins
               className={cn(
-                "h-4 w-4",
+                "size-4",
                 hasVote ? "text-coin" : "text-muted-foreground",
               )}
               aria-hidden="true"

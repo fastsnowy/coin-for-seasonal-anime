@@ -33,9 +33,8 @@ export function UserMenuClient({
   return (
     <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
-          <User className="h-4 w-4" />
-          <span className="sr-only">ユーザーメニュー</span>
+        <Button variant="ghost" size="icon" aria-label="ユーザーメニュー">
+          <User aria-hidden="true" className="size-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
@@ -47,11 +46,11 @@ export function UserMenuClient({
                   // biome-ignore lint/performance/noImgElement: 外部アバター画像を 画像最適化 を介さず直接表示するため
                   <img
                     src={avatarUrl}
-                    alt={displayName ?? "ユーザー"}
-                    className="h-6 w-6 rounded-full object-cover shrink-0"
+                    alt=""
+                    className="size-6 shrink-0 rounded-full object-cover ring-1 ring-border"
                   />
                 )}
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="truncate text-xs font-medium text-foreground">
                   {displayName}
                 </p>
               </div>
@@ -70,7 +69,7 @@ export function UserMenuClient({
         {isLoggedIn && !isAnonymous && (
           <DropdownMenuItem asChild>
             <Link href="/mypage" prefetch={false} className="cursor-pointer">
-              <User className="mr-2 h-4 w-4" />
+              <User aria-hidden="true" className="size-4" />
               マイページ
             </Link>
           </DropdownMenuItem>
@@ -78,7 +77,7 @@ export function UserMenuClient({
 
         <DropdownMenuItem asChild>
           <Link href="/my-votes" prefetch={false} className="cursor-pointer">
-            <History className="mr-2 h-4 w-4" />
+            <History aria-hidden="true" className="size-4" />
             投票履歴
           </Link>
         </DropdownMenuItem>
@@ -88,14 +87,14 @@ export function UserMenuClient({
             {isLoggedIn && isAnonymous && (
               <DropdownMenuItem asChild>
                 <Link href="/link" prefetch={false} className="cursor-pointer">
-                  <Link2 className="mr-2 h-4 w-4" />
+                  <Link2 aria-hidden="true" className="size-4" />
                   Annictアカウント連携
                 </Link>
               </DropdownMenuItem>
             )}
             <DropdownMenuItem asChild>
               <Link href="/login" prefetch={false} className="cursor-pointer">
-                <LogIn className="mr-2 h-4 w-4" />
+                <LogIn aria-hidden="true" className="size-4" />
                 ログイン
               </Link>
             </DropdownMenuItem>
@@ -108,7 +107,7 @@ export function UserMenuClient({
             }}
             className="cursor-pointer"
           >
-            <LogOut className="mr-2 h-4 w-4" />
+            <LogOut aria-hidden="true" className="size-4" />
             ログアウト
           </DropdownMenuItem>
         )}
@@ -117,7 +116,7 @@ export function UserMenuClient({
 
         <DropdownMenuItem asChild>
           <Link href="/privacy" className="cursor-pointer">
-            <Shield className="mr-2 h-4 w-4" />
+            <Shield aria-hidden="true" className="size-4" />
             プライバシーポリシー
           </Link>
         </DropdownMenuItem>

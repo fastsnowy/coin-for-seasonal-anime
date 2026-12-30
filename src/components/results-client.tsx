@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GridView } from "./grid-view";
 import { TableView } from "./table-view";
 import type { Anime } from "@/lib/annict-works";
@@ -25,43 +24,27 @@ export function ResultsClient({
   coins,
   votedCoins,
 }: ResultsClientProps) {
-  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
-
   return (
-    <div className="space-y-4">
-      <div
-        className="flex justify-end gap-1 border-b border-border/50 pb-3"
-        role="group"
-        aria-label="表示形式"
-      >
-        {(["grid", "table"] as const).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            onClick={() => setViewMode(mode)}
-            aria-label={mode === "grid" ? "グリッド表示" : "一覧表示"}
-            aria-pressed={viewMode === mode}
-            className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
-              viewMode === mode
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
-            {mode === "grid" ? (
-              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
-        ))}
+    <Tabs defaultValue="grid" className="gap-4">
+      <div className="flex justify-end">
+        <TabsList aria-label="表示形式">
+          <TabsTrigger value="grid">
+            <LayoutGrid className="size-4" aria-hidden="true" />
+            グリッド
+          </TabsTrigger>
+          <TabsTrigger value="table">
+            <List className="size-4" aria-hidden="true" />
+            一覧
+          </TabsTrigger>
+        </TabsList>
       </div>
 
-      {viewMode === "grid" ? (
+      <TabsContent value="grid">
         <GridView animeList={animeList} coins={coins} votedCoins={votedCoins} />
-      ) : (
+      </TabsContent>
+      <TabsContent value="table">
         <TableView animeList={animeList} coins={coins} votedCoins={votedCoins} />
-      )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }
