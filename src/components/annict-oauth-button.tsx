@@ -39,18 +39,22 @@ export function AnnictOAuthButton({
     <Button
       type="button"
       variant="outline"
-      className="h-11 w-full gap-2.5 font-semibold"
+      className="w-full gap-2 font-semibold"
       onClick={handleClick}
       disabled={loading}
       aria-busy={loading}
     >
       {loading ? (
         <div
-          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+          className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
           aria-hidden="true"
         />
       ) : (
-        <Icon icon="simple-icons:annict" className="h-4.5 w-4.5" />
+        <Icon
+          icon="simple-icons:annict"
+          aria-hidden="true"
+          className="size-4"
+        />
       )}
       {loading ? busyLabel : idleLabel}
     </Button>

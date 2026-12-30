@@ -35,20 +35,22 @@ export default async function MyVotesPage() {
         title="投票履歴"
         subtitle="ログインすると投票履歴を確認できます"
       >
-        <div className="flex flex-col items-center justify-center gap-4 border-y border-border py-16 text-center">
+        <div className="flex flex-col items-center justify-center gap-4 py-12 text-center">
           <LogIn
-            className="h-9 w-9 text-muted-foreground/40"
+            className="size-8 text-muted-foreground"
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <p className="text-base font-bold">ログインが必要です</p>
-            <p className="text-sm text-muted-foreground">
+            <h2 className="text-xl font-semibold tracking-tight leading-snug">
+              ログインが必要です
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
               投票履歴を確認するにはログインしてください。
             </p>
           </div>
-          <Button asChild size="sm" className="gap-1.5">
+          <Button asChild>
             <Link href="/login?next=/my-votes" prefetch={false}>
-              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <LogIn className="size-4" aria-hidden="true" />
               ログイン
             </Link>
           </Button>
@@ -94,9 +96,9 @@ export default async function MyVotesPage() {
               <Link href="/mypage">マイページ</Link>
             </Button>
           ) : (
-            <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Button asChild variant="outline" size="sm">
               <Link href="/link">
-                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <Link2 className="size-4" aria-hidden="true" />
                 Annictアカウント連携
               </Link>
             </Button>
@@ -110,22 +112,24 @@ export default async function MyVotesPage() {
       <VoteSummaryStrip stats={stats} />
 
       {voteGroups.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center justify-center gap-4 border-y border-border py-16 text-center">
+        <div className="mt-8 flex flex-col items-center justify-center gap-4 py-12 text-center">
           <History
-            className="h-9 w-9 text-muted-foreground/40"
+            className="size-8 text-muted-foreground"
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <p className="text-base font-bold">投票履歴がありません</p>
-            <p className="text-sm text-muted-foreground">
+            <h2 className="text-xl font-semibold tracking-tight leading-snug">
+              投票履歴がありません
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
               アニメにコインを投票するとここに履歴が表示されます。
             </p>
           </div>
-          <Button asChild size="sm" className="gap-1.5">
+          <Button asChild>
             <Link href="/">
-              <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+              <Coins className="size-4" aria-hidden="true" />
               投票する
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
         </div>
@@ -139,20 +143,15 @@ export default async function MyVotesPage() {
 
       {user.is_anonymous && (
         <section
-          className="mt-10 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
           aria-label="アカウント連携の案内"
         >
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
             現在は匿名ユーザーとして利用しています。Annictアカウントを連携すると、別のデバイスからも同じ投票履歴を確認できます。
           </p>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="shrink-0 gap-1.5"
-          >
+          <Button asChild variant="outline" className="shrink-0">
             <Link href="/link">
-              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <Link2 className="size-4" aria-hidden="true" />
               Annictアカウントを連携
             </Link>
           </Button>

@@ -1,6 +1,5 @@
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { UserMenu } from "@/components/user-menu";
 import { siteName } from "@/config/constant";
 import { getCurrentSeason, getNextSeason } from "@/lib/seasons";
 import { getJSTDate } from "@/lib/date-utils";
@@ -29,153 +28,186 @@ export default function Home() {
   const currentYear = getJSTDate().getFullYear();
 
   return (
-    <main className="relative min-h-dvh bg-background">
-      <div className="absolute top-3 right-4 z-10 flex items-center gap-1">
-        <UserMenu />
-        <ThemeToggle />
-      </div>
-
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--coin-muted)_0%,transparent_70%)]" />
-        <div className="relative container mx-auto max-w-3xl px-4 py-28 md:py-40 text-center">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-coin-muted mb-6">
-            <Coins className="h-8 w-8 text-coin" />
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-2">
-            {siteName}
-          </h1>
-          <p className="text-xs text-muted-foreground mb-4 opacity-70">
-            (旧 coin-for-seasonal-anime)
-          </p>
-          <p className="text-base md:text-lg text-muted-foreground mb-10 max-w-md mx-auto leading-relaxed">
-            気になるアニメに「コイン」を賭けて
-            <br className="hidden sm:block" />
-            期待度を表そう
-          </p>
-          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button
-              asChild
-              size="lg"
-              className="h-12 px-8 text-base font-semibold transition-transform active:scale-[0.97]"
-            >
-              <Link href={`/seasons/${currentYear}-${current.id}`}>
-                今期（{current.name}）に賭ける
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="h-12 px-8 text-base font-semibold transition-transform active:scale-[0.97]"
-            >
-              <Link href={`/seasons/${next.year}-${next.id}`}>
-                来期（{next.name}）に賭ける
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Notices */}
-      <section
-        aria-labelledby="notices-title"
-        className="py-16 px-4 border-t border-border/50"
-      >
-        <div className="container mx-auto max-w-3xl">
-          <h2 id="notices-title" className="text-xl font-bold text-center mb-10">
-            お知らせ
-          </h2>
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card px-6">
-            {notices.map((notice) => (
-              <li
-                key={notice.title}
-                className="flex flex-col gap-1 py-5 sm:flex-row sm:gap-6"
+    <>
+      <SiteHeader />
+      <main id="main-content" className="flex-1 bg-background px-safe">
+        {/* Hero */}
+        <section className="relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--coin-muted)_0%,transparent_70%)]" />
+          <div className="relative mx-auto w-full max-w-5xl px-4 py-16 text-center sm:px-6 md:py-24 lg:px-8">
+            <div className="mb-6 inline-flex items-center justify-center rounded-xl bg-coin-muted p-3">
+              <Coins className="size-8 text-coin" aria-hidden="true" />
+            </div>
+            <h1 className="mb-2 text-3xl font-bold tracking-tight leading-tight text-balance md:text-4xl">
+              {siteName}
+            </h1>
+            <p className="mb-4 text-xs leading-normal text-muted-foreground">
+              (旧 coin-for-seasonal-anime)
+            </p>
+            <p className="mx-auto mb-8 max-w-md text-base leading-relaxed text-muted-foreground">
+              気になるアニメに「コイン」を賭けて
+              <br className="hidden sm:block" />
+              期待度を表そう
+            </p>
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button
+                asChild
+                size="lg"
+                className="w-full px-6 text-base font-semibold active:scale-[0.98] motion-reduce:active:scale-100 sm:w-auto"
               >
-                <time
-                  dateTime={notice.date}
-                  className="shrink-0 text-sm text-muted-foreground tabular-nums"
-                >
-                  {notice.date.replaceAll("-", "/")}
-                </time>
-                <div>
-                  <h3 className="text-sm font-semibold mb-1">{notice.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {notice.desc}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="py-16 px-4 border-t border-border/50">
-        <div className="container mx-auto max-w-3xl">
-          <h2 className="text-xl font-bold text-center mb-10">使い方</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[
-              {
-                icon: Coins,
-                title: "コインを賭ける",
-                desc: "気になるアニメにコインを賭けて期待度を表現。0〜100の範囲で自由に設定できます。",
-              },
-              {
-                icon: Share2,
-                title: "結果をシェア",
-                desc: "投票後、あなたの期待度をSNSでシェアして友達と共有しましょう。",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl border border-border bg-card p-6 space-y-3"
+                <Link href={`/seasons/${currentYear}-${current.id}`}>
+                  今期（{current.name}）に賭ける
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="w-full px-6 text-base font-semibold active:scale-[0.98] motion-reduce:active:scale-100 sm:w-auto"
               >
-                <div className="inline-flex p-2.5 rounded-lg bg-coin-muted">
-                  <item.icon className="h-5 w-5 text-coin" />
-                </div>
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Button asChild variant="outline" className="gap-2">
-              <Link href={`/seasons/${currentYear}-${current.id}`}>
-                さっそく投票する
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Disclaimer */}
-      <section className="py-8 px-4 border-t border-border/50">
-        <div className="container mx-auto max-w-2xl">
-          <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-5">
-            <Info className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
-            <div>
-              <h3 className="text-sm font-semibold mb-1">注意事項</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                このサイトはネタサイトです。「コイン」とは一般名称であり、実際の金融通貨等と一切関係ありません。
-                投票結果はあくまで娯楽目的であり、作品の価値を決めるものではありません。
-              </p>
+                <Link href={`/seasons/${next.year}-${next.id}`}>
+                  来期（{next.name}）に賭ける
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* Notices */}
+        <section
+          aria-labelledby="notices-title"
+          className="py-8 md:py-12"
+        >
+          <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl">
+              <h2
+                id="notices-title"
+                className="mb-8 text-center text-xl font-semibold tracking-tight leading-snug"
+              >
+                お知らせ
+              </h2>
+              <ul className="space-y-6">
+                {notices.map((notice) => (
+                  <li
+                    key={notice.title}
+                    className="flex flex-col gap-1 sm:flex-row sm:gap-6"
+                  >
+                    <time
+                      dateTime={notice.date}
+                      className="shrink-0 text-sm tabular-nums text-muted-foreground"
+                    >
+                      {notice.date.replaceAll("-", "/")}
+                    </time>
+                    <div>
+                      <h3 className="mb-1 text-base font-semibold leading-snug">
+                        {notice.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        {notice.desc}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section
+          aria-labelledby="how-it-works-title"
+          className="py-8 md:py-12"
+        >
+          <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl">
+              <h2
+                id="how-it-works-title"
+                className="mb-8 text-center text-xl font-semibold tracking-tight leading-snug"
+              >
+                使い方
+              </h2>
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                {[
+                  {
+                    icon: Coins,
+                    title: "コインを賭ける",
+                    desc: "気になるアニメに0〜100枚の範囲でコインを設定し、期待度を記録します。",
+                  },
+                  {
+                    icon: Share2,
+                    title: "結果をシェア",
+                    desc: "投票後は専用の結果URLや画像カードを使ってSNSで共有できます。",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="space-y-3"
+                  >
+                    <div className="inline-flex rounded-md bg-coin-muted p-2">
+                      <item.icon
+                        className="size-5 text-coin"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <h3 className="text-base font-semibold leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-8 text-center">
+                <Button asChild variant="outline">
+                  <Link href={`/seasons/${currentYear}-${current.id}`}>
+                    作品一覧を開く
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Disclaimer */}
+        <section
+          aria-labelledby="disclaimer-title"
+          className="py-8 md:py-12"
+        >
+          <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl">
+              <div className="flex items-start gap-3">
+                <Info
+                  className="mt-1 size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h2
+                    id="disclaimer-title"
+                    className="mb-1 text-base font-semibold leading-snug"
+                  >
+                    注意事項
+                  </h2>
+                  <p className="text-xs leading-normal text-muted-foreground">
+                    このサイトはネタサイトです。「コイン」とは一般名称であり、実際の金融通貨等と一切関係ありません。
+                    投票結果はあくまで娯楽目的であり、作品の価値を決めるものではありません。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       {/* Footer */}
-      <footer className="py-8 px-4 border-t border-border/50">
-        <div className="flex flex-col items-center gap-4">
+      <footer className="border-t border-border bg-background py-8 px-safe pb-safe">
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <Link
               href="/privacy"
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center rounded-md px-2 text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
               プライバシーポリシー
             </Link>
@@ -183,17 +215,17 @@ export default function Home() {
               href="https://github.com/fastsnowy/coin-for-seasonal-anime"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="GitHub リポジトリ"
+              className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
-              <Github className="h-4 w-4" />
-              <span className="sr-only">GitHub</span>
+              <Github className="size-4" aria-hidden="true" />
             </a>
           </div>
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="text-center text-xs tabular-nums text-muted-foreground">
             &copy; {getJSTDate().getFullYear()} {siteName}
           </p>
         </div>
       </footer>
-    </main>
+    </>
   );
 }

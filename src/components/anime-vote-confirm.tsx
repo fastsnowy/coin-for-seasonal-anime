@@ -144,17 +144,16 @@ export function VoteConfirm({
     >
       <SheetTrigger asChild>
         <Button
-          size="lg"
-          className="h-10 gap-1.5 px-5 font-semibold transition-transform active:scale-[0.97]"
+          className="px-4 font-semibold active:scale-[0.98] motion-reduce:active:scale-100"
           disabled={betCoinValue.length === 0 || !hasUnsavedVote || isLoading}
+          aria-busy={isLoading}
         >
           {savedVote ? (hasUnsavedVote ? "投票を更新" : "投票済み") : "投票確定"}
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="size-4" aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent
         side="bottom"
-        className="rounded-t-2xl"
         aria-busy={isSubmitting}
         onPointerDownOutside={(event) => {
           if (isSubmitting) event.preventDefault();
@@ -163,25 +162,25 @@ export function VoteConfirm({
           if (isSubmitting) event.preventDefault();
         }}
       >
-        <SheetHeader className="text-center">
-          <SheetTitle className="text-lg">投票内容の確認</SheetTitle>
+        <SheetHeader>
+          <SheetTitle>投票内容の確認</SheetTitle>
           <SheetDescription>
             {savedVote ? "更新すると、前回の投票内容が置き換わります" : "コイン数を調整してから投票できます"}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="mt-4 max-h-[50vh] space-y-2 overflow-y-auto overscroll-contain px-1">
+        <div className="max-h-[50dvh] space-y-2 overflow-y-auto overscroll-contain px-4">
           {displayItems.length > 0 ? (
             <>
               {displayItems.map((item) => (
                 <div
                   key={item.annict_id}
-                  className="flex items-center gap-3 rounded-lg border border-border/50 bg-muted/50 p-3"
+                  className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-3"
                 >
                   <span className="min-w-0 flex-1 line-clamp-2 text-sm leading-snug">
                     {item.title}
                   </span>
-                  <div className="w-36 shrink-0">
+                  <div className="ml-auto w-44 shrink-0 sm:ml-0">
                     <CoinStepper
                       workId={item.annict_id}
                       title={item.title}
@@ -192,10 +191,10 @@ export function VoteConfirm({
                 </div>
               ))}
 
-              <div className="mt-3 flex items-center justify-between rounded-lg border border-coin/15 bg-coin-muted p-3">
+              <div className="mt-3 flex items-center justify-between border-t border-border py-4">
                 <span className="text-sm font-semibold">合計</span>
                 <div className="flex items-center gap-2">
-                  <Coins className="h-5 w-5 text-coin" aria-hidden="true" />
+                  <Coins className="size-5 text-coin" aria-hidden="true" />
                   <span className="text-xl font-bold text-coin tabular-nums">
                     {totalCoins}
                   </span>
@@ -203,18 +202,18 @@ export function VoteConfirm({
               </div>
             </>
           ) : (
-            <p className="py-8 text-center text-muted-foreground">
+            <p className="py-8 text-center text-sm text-muted-foreground">
               現在、投票内容はありません。
             </p>
           )}
         </div>
 
-        <SheetFooter className="mt-5 gap-2 sm:gap-2">
+        <SheetFooter>
           <SheetClose asChild>
             <Button
               variant="outline"
               disabled={isSubmitting}
-              className="flex-1"
+              className="sm:flex-1"
             >
               キャンセル
             </Button>
@@ -222,20 +221,20 @@ export function VoteConfirm({
           <Button
             onClick={handleSubmit}
             disabled={displayItems.length === 0 || !hasUnsavedVote || isSubmitting}
-            className="flex-1 gap-1.5"
+            className="sm:flex-1"
             aria-busy={isSubmitting}
           >
             {isSubmitting ? (
               <>
                 <span
-                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+                  className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
                   aria-hidden="true"
                 />
                 送信中…
               </>
             ) : (
               <>
-                <Coins className="h-4 w-4" />
+                <Coins className="size-4" aria-hidden="true" />
                 {savedVote ? "更新する" : "投票する"}
               </>
             )}

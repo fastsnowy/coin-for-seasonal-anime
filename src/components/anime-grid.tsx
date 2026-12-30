@@ -14,7 +14,6 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { AnimeCard } from "./anime-card";
 import { AnimeFilter } from "./anime-filter";
 import { AnimeSelector } from "./anime-selector";
-import { Input } from "./ui/input";
 
 interface AnimeGridProps {
   season: string;
@@ -50,24 +49,24 @@ export default function AnimeGrid({ season, animeList, coins }: AnimeGridProps) 
 
   return (
     <>
-      <div className="relative mb-3">
+      <div className="mb-3 flex h-11 w-full items-center gap-2 rounded-md border border-input bg-background px-3 shadow-xs transition-[color,box-shadow] motion-reduce:transition-none focus-within:border-ring focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background dark:bg-input/30">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          className="size-4 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
-        <Input
+        <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="作品名で検索"
           aria-label="作品名で検索"
           autoComplete="off"
-          className="pl-9"
+          className="h-full w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
         />
       </div>
 
-      <div className="flex items-center justify-between mb-4 gap-3">
-        <p role="status" className="text-xs text-muted-foreground tabular-nums">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p role="status" aria-live="polite" className="text-xs text-muted-foreground tabular-nums">
           {visibleAnimeList.length} 作品
         </p>
         <AnimeFilter
@@ -81,14 +80,14 @@ export default function AnimeGrid({ season, animeList, coins }: AnimeGridProps) 
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-28">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visibleAnimeList.length > 0 ? (
           visibleAnimeList.map((anime) => (
             <AnimeCard work={anime} key={anime.id} coins={coins} />
           ))
         ) : (
-          <div className="col-span-full text-center py-16">
-            <p className="text-muted-foreground">
+          <div className="col-span-full py-12 text-center">
+            <p className="text-sm text-muted-foreground">
               条件に一致するアニメがありません
             </p>
           </div>

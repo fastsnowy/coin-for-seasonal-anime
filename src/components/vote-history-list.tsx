@@ -1,6 +1,7 @@
 "use client";
 
 import { Thumbnail } from "@/components/thumbnail";
+import { Button } from "@/components/ui/button";
 import { VoteCardActions } from "@/components/vote-card-actions";
 import {
   type VoteGroup,
@@ -39,7 +40,7 @@ export function VoteHistoryList({
   if (groups.length === 0) return null;
 
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <ul className="divide-y divide-border">
       {groups.map((group) => {
         const isExpanded = expandedIds.has(group.createdId);
         const hasMore = group.items.length > DEFAULT_VISIBLE_WORKS;
@@ -50,13 +51,13 @@ export function VoteHistoryList({
         const hiddenCount = group.items.length - visibleItems.length;
 
         return (
-          <li key={group.createdId} className="py-4 sm:py-5">
+          <li key={group.createdId} className="py-4 sm:py-6">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                 <Link
                   href={`/seasons/${group.season}`}
                   prefetch={false}
-                  className="text-sm font-bold text-foreground transition-colors hover:text-coin"
+                  className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold tabular-nums text-foreground transition-colors hover:text-primary"
                 >
                   {group.seasonLabel}
                 </Link>
@@ -71,37 +72,42 @@ export function VoteHistoryList({
                 </span>
               </div>
 
-              <div className="flex shrink-0 items-center gap-3">
-                <span className="inline-flex items-baseline gap-1 text-coin">
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="inline-flex items-baseline gap-1 pr-1 text-coin">
                   <Coins
-                    className="h-3.5 w-3.5 self-center"
+                    className="size-4 self-center"
                     aria-hidden="true"
                   />
                   <span className="text-base font-bold tabular-nums">
                     {group.totalCoins.toLocaleString()}
                   </span>
-                  <span className="text-[11px] font-normal text-muted-foreground">
+                  <span className="text-xs font-normal text-muted-foreground">
                     枚
                   </span>
                 </span>
 
-                <Link
-                  href={`/results/${group.createdId}`}
-                  prefetch={false}
-                  className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  結果を見る
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                <Button asChild variant="ghost" size="sm" className="text-xs">
+                  <Link href={`/results/${group.createdId}`} prefetch={false}>
+                    結果を見る
+                    <ChevronRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </Button>
 
                 {showDeleteAction && (
-                  <VoteCardActions createdId={group.createdId} season={group.season} />
+                  <VoteCardActions
+                    createdId={group.createdId}
+                    season={group.season}
+                    seasonLabel={group.seasonLabel}
+                  />
                 )}
               </div>
             </div>
 
             {visibleItems.length > 0 && (
-              <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1.5 md:grid-cols-2">
+              <div
+                id={`vote-items-${group.createdId}`}
+                className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2"
+              >
                 {visibleItems.map((item) => {
                   const anime = animeById[item.annictId];
                   const sharePct =
@@ -112,14 +118,14 @@ export function VoteHistoryList({
                   return (
                     <div
                       key={item.annictId}
-                      className="flex min-w-0 items-center gap-2.5 py-1"
+                      className="flex min-w-0 items-center gap-3 py-1"
                     >
-                      <div className="h-7 w-12 shrink-0 overflow-hidden rounded-sm bg-muted">
+                      <div className="h-8 w-14 shrink-0 overflow-hidden rounded-sm bg-muted">
                         {anime?.image ? (
                           <Thumbnail
                             src={anime.image}
                             fallbackSrc={anime.imageFallback}
-                            alt={anime.title}
+                            alt=""
                             loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover"
@@ -127,34 +133,30 @@ export function VoteHistoryList({
                         ) : null}
                       </div>
 
-                      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                        {anime?.media && (
-                          <span className="shrink-0 rounded border border-border px-1 py-0.5 text-[10px] font-medium leading-none text-muted-foreground">
-                            {anime.media}
-                          </span>
-                        )}
-                        <span
-                          className="truncate text-xs font-medium text-foreground sm:text-sm"
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className="truncate text-sm font-medium text-foreground"
                           title={anime?.title}
                         >
                           {anime?.title ?? `作品ID: ${item.annictId}`}
-                        </span>
+                        </p>
+                        <p className="text-xs tabular-nums text-muted-foreground">
+                          {anime?.media ? `${anime.media} · ` : ""}
+                          配分 {sharePct}%
+                        </p>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-2">
                         <div
-                          className="hidden h-1 w-12 overflow-hidden rounded-full bg-muted sm:block"
+                          className="hidden h-2 w-12 overflow-hidden rounded-full bg-muted lg:block"
                           aria-hidden="true"
                         >
                           <div
-                            className="h-full bg-coin/80"
+                            className="h-full bg-coin"
                             style={{ width: `${sharePct}%` }}
                           />
                         </div>
-                        <span className="w-8 text-right text-[11px] tabular-nums text-muted-foreground">
-                          {sharePct}%
-                        </span>
-                        <span className="w-12 text-right text-xs font-semibold tabular-nums text-coin sm:text-sm">
+                        <span className="w-12 text-right text-sm font-semibold tabular-nums text-coin">
                           {item.coinValue}枚
                         </span>
                       </div>
@@ -165,24 +167,29 @@ export function VoteHistoryList({
             )}
 
             {hasMore && (
-              <button
-                type="button"
-                onClick={() => toggleExpand(group.createdId)}
-                aria-expanded={isExpanded}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {isExpanded ? (
-                  <>
-                    折りたたむ
-                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                  </>
-                ) : (
-                  <>
-                    他 {hiddenCount} 作品を表示
-                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  </>
-                )}
-              </button>
+              <div className="mt-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => toggleExpand(group.createdId)}
+                  aria-expanded={isExpanded}
+                  aria-controls={`vote-items-${group.createdId}`}
+                  className="text-xs tabular-nums text-muted-foreground hover:text-foreground"
+                >
+                  {isExpanded ? (
+                    <>
+                      折りたたむ
+                      <ChevronUp className="size-3.5" aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      他 {hiddenCount} 作品を表示
+                      <ChevronDown className="size-3.5" aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+              </div>
             )}
           </li>
         );

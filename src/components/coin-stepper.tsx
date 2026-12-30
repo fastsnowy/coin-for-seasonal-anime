@@ -41,6 +41,7 @@ export function CoinStepper({
         stepper={10}
         value={betWork.amount}
         disabled={disabled}
+        label={title}
         onValueChange={(value) => {
           if (value === undefined) return;
           if (confirmOnZero && value === 0 && betWork.amount > 0) {
@@ -54,11 +55,11 @@ export function CoinStepper({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>この作品を外しますか？</DialogTitle>
-            <DialogDescription className="pt-2 leading-relaxed">
+            <DialogDescription>
               コインを0にすると「{title}」が投票内容から削除されます。
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"

@@ -11,6 +11,7 @@ export interface NumberInputProps {
   max?: number;
   value?: number;
   disabled?: boolean;
+  label?: string;
   onValueChange?: (value: number | undefined) => void;
 }
 
@@ -29,6 +30,7 @@ export const NumberInput = ({
   value: controlledValue,
   onValueChange,
   disabled = false,
+  label,
 }: NumberInputProps) => {
   const isControlled = controlledValue !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
@@ -45,6 +47,13 @@ export const NumberInput = ({
   };
 
   const isActive = value > 0;
+  const decrementLabel = label
+    ? `「${label}」のコインを減らす`
+    : "コインを減らす";
+  const incrementLabel = label
+    ? `「${label}」のコインを増やす`
+    : "コインを増やす";
+  const spinbuttonLabel = label ? `「${label}」のコイン数` : "コイン数";
 
   return (
     <div className="flex w-full items-center justify-between gap-2">
@@ -52,29 +61,56 @@ export const NumberInput = ({
         type="button"
         onClick={() => update(value - stepper)}
         disabled={disabled || value <= min}
-        aria-label="コインを減らす"
+        aria-label={decrementLabel}
         className={cn(
-          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full duration-150",
-          "transition-[transform,background-color,border-color,opacity] active:scale-90",
+          "flex size-11 shrink-0 items-center justify-center rounded-full duration-150",
+          "transition-[transform,background-color,border-color,opacity] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
           "border border-border bg-secondary text-secondary-foreground",
-          "disabled:pointer-events-none disabled:opacity-30",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "disabled:pointer-events-none disabled:opacity-40",
           "hover:bg-muted",
         )}
       >
-        <Minus className="h-3 w-3" aria-hidden="true" />
+        <Minus className="size-4" aria-hidden="true" />
       </button>
 
       <div
-        className={cn(
-          "min-w-14 transition-opacity duration-200",
-          isActive ? "opacity-100" : "opacity-35",
-        )}
+        role="spinbutton"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={spinbuttonLabel}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-disabled={disabled}
+        onKeyDown={(event) => {
+          if (disabled) return;
+          if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+            event.preventDefault();
+            update(value + stepper);
+          } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+            event.preventDefault();
+            update(value - stepper);
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            update(min);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            update(max);
+          }
+        }}
+        className="inline-flex min-h-11 min-w-12 items-center justify-center rounded-md px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <div ref={coinRef} className="flex items-center justify-center gap-1.5">
-          <Coins className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <div ref={coinRef} className="flex items-center justify-center gap-1">
+          <Coins
+            className={cn(
+              "size-4 shrink-0",
+              isActive ? "text-coin" : "text-muted-foreground",
+            )}
+            aria-hidden="true"
+          />
           <span
             className={cn(
-              "text-base font-bold tabular-nums transition-colors duration-200",
+              "text-base font-bold tabular-nums transition-colors duration-200 motion-reduce:transition-none",
               isActive ? "text-coin" : "text-muted-foreground",
             )}
             aria-live="polite"
@@ -88,17 +124,18 @@ export const NumberInput = ({
         type="button"
         onClick={() => update(value + stepper)}
         disabled={disabled || value >= max}
-        aria-label="コインを増やす"
+        aria-label={incrementLabel}
         className={cn(
-          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full duration-150",
-          "transition-[transform,background-color,border-color,opacity] active:scale-90",
+          "flex size-11 shrink-0 items-center justify-center rounded-full duration-150",
+          "transition-[transform,background-color,border-color,opacity] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
           "border border-border bg-secondary text-secondary-foreground",
-          "disabled:pointer-events-none disabled:opacity-30",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "disabled:pointer-events-none disabled:opacity-40",
           "hover:bg-muted",
           isActive && "border-coin/30 bg-coin-muted text-coin hover:bg-coin-muted",
         )}
       >
-        <Plus className="h-3 w-3" aria-hidden="true" />
+        <Plus className="size-4" aria-hidden="true" />
       </button>
     </div>
   );

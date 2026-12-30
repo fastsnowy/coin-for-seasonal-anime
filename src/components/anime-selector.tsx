@@ -81,39 +81,47 @@ export function AnimeSelector({ season, animeList }: { season: string; animeList
 
   return (
     <div className="fixed right-0 bottom-0 left-0 z-50 animate-slide-up-bar">
-      <div className="border-t border-border/50 bg-card/80 pb-safe backdrop-blur-2xl">
-        <div className="container mx-auto max-w-5xl px-4 py-3">
-          <div className="flex items-center gap-3">
+      <div className="border-t border-border bg-card/90 pb-safe px-safe backdrop-blur-xl">
+        <div className="mx-auto w-full max-w-5xl px-4 py-3 sm:px-6 lg:px-8">
+          {savedVote && selectCount === 0 && !isSubmitting && (
+            <p className="mb-1 text-xs text-muted-foreground">
+              取り消しは
+              <Link
+                href="/my-votes"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center px-1 font-medium text-primary underline underline-offset-4"
+              >
+                投票履歴
+              </Link>
+              から行えます
+            </p>
+          )}
+          <div className="flex items-center gap-2 sm:gap-3">
             <Button
               size="icon"
               variant="ghost"
               onClick={resetHandler}
               disabled={isSubmitting || !hasUnsavedVote}
               aria-label={savedVote ? "前回の投票内容に戻す" : "投票内容をリセット"}
-              className="h-9 w-9 shrink-0 rounded-lg text-muted-foreground hover:text-foreground"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw className="size-4" aria-hidden="true" />
             </Button>
 
-            <div className="flex items-center gap-2 rounded-full border border-coin/10 bg-coin-muted px-4 py-1.5">
-              <Coins className="h-4 w-4 shrink-0 text-coin" aria-hidden="true" />
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label={`合計 ${totalCoinValue} コイン`}
+              className="flex min-h-11 items-center gap-2 rounded-full border border-coin/30 bg-coin-muted px-3 py-2 sm:px-4"
+            >
+              <Coins className="size-4 shrink-0 text-coin" aria-hidden="true" />
               <span
                 key={totalCoinValue}
-                className="animate-coin-bounce text-lg font-bold text-coin tabular-nums"
+                className="animate-coin-bounce text-base font-bold text-coin tabular-nums"
               >
                 {totalCoinValue}
               </span>
             </div>
-
-            {savedVote && selectCount === 0 && !isSubmitting && (
-              <p className="min-w-0 text-xs text-muted-foreground">
-                取り消しは
-                <Link href="/my-votes" prefetch={false} className="underline underline-offset-4">
-                  投票履歴
-                </Link>
-                から
-              </p>
-            )}
 
             <div className="ml-auto shrink-0">
               <VoteConfirm

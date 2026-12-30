@@ -35,11 +35,11 @@ export function VoteDeleteDialog({
         {isDeleted ? (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl">削除しました</DialogTitle>
+              <DialogTitle>削除しました</DialogTitle>
+              <DialogDescription>
+                投票の削除が完了しました。
+              </DialogDescription>
             </DialogHeader>
-            <DialogDescription className="text-base py-4">
-              投票の削除が完了しました。
-            </DialogDescription>
             <DialogFooter>
               <DialogClose asChild>
                 <Button
@@ -57,14 +57,12 @@ export function VoteDeleteDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl">
-                投票を削除しますか？
-              </DialogTitle>
+              <DialogTitle>投票を削除しますか？</DialogTitle>
+              <DialogDescription>
+                投票を削除すると、元に戻すことはできません。本当に削除してもよろしいですか？
+              </DialogDescription>
             </DialogHeader>
-            <DialogDescription className="text-base py-4">
-              投票を削除すると、元に戻すことはできません。本当に削除してもよろしいですか？
-            </DialogDescription>
-            <DialogFooter className="gap-2">
+            <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline" type="button">
                   キャンセル
@@ -73,6 +71,7 @@ export function VoteDeleteDialog({
               <Button
                 variant="destructive"
                 disabled={isDeleteButtonPressed}
+                aria-busy={isDeleteButtonPressed}
                 onClick={async () => {
                   if (isDeleteButtonPressed || isDeletingRef.current) return;
                   setIsDeleteButtonPressed(true);

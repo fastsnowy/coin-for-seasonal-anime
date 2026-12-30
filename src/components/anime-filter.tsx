@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -66,92 +67,111 @@ export function AnimeFilter({
   };
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-2">
       {/* Desktop */}
-      <div className="hidden md:flex items-center gap-1.5">
+      <div className="hidden items-center gap-2 md:flex">
         <Select value={mediaType} onValueChange={onMediaTypeChange}>
-          <SelectTrigger className="w-28 h-8 text-xs">
+          <SelectTrigger
+            size="sm"
+            className="w-32 text-xs"
+            aria-label="メディアで絞り込み"
+          >
             <SelectValue placeholder="メディア" />
           </SelectTrigger>
           <SelectContent>
             {mediaTypes.map((t) => (
-              <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+              <SelectItem key={t.value} value={t.value}>
+                {t.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
         <Select value={sortBy} onValueChange={onSortChange}>
-          <SelectTrigger className="w-28 h-8 text-xs">
+          <SelectTrigger
+            size="sm"
+            className="w-32 text-xs"
+            aria-label="並び順"
+          >
             <SelectValue placeholder="並び順" />
           </SelectTrigger>
           <SelectContent>
             {sortOptions.map((o) => (
-              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={() => onSortOrderChange(sortOrder === "desc" ? "asc" : "desc")}
           aria-label={sortOrder === "desc" ? "昇順に切り替える" : "降順に切り替える"}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {sortOrder === "desc" ? (
-            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowDown className="size-4" aria-hidden="true" />
           ) : (
-            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowUp className="size-4" aria-hidden="true" />
           )}
-        </button>
+        </Button>
 
         {activeFilterCount > 0 && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={resetFilters}
             aria-label="フィルターをリセット"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+            <RotateCcw className="size-4" aria-hidden="true" />
+          </Button>
         )}
       </div>
 
       {/* Mobile */}
       <Sheet>
         <SheetTrigger asChild>
-          <button
+          <Button
             type="button"
-            className="md:hidden h-8 px-3 rounded-lg border border-border text-xs flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
+            variant="outline"
+            size="sm"
+            className="text-xs md:hidden"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
             フィルター
             {activeFilterCount > 0 && (
               <Badge
                 variant="default"
-                className="ml-0.5 h-4 min-w-4 rounded-full p-0 flex items-center justify-center text-[10px]"
+                className="min-w-5 rounded-full px-1 py-0 text-xs tabular-nums"
               >
                 {activeFilterCount}
               </Badge>
             )}
-          </button>
+          </Button>
         </SheetTrigger>
-        <SheetContent side="bottom" className="rounded-t-2xl">
-          <SheetHeader className="text-center">
-            <div className="mx-auto w-10 h-1 bg-muted-foreground/20 rounded-full mb-3" />
+        <SheetContent side="bottom">
+          <SheetHeader>
             <SheetTitle>フィルター</SheetTitle>
-            <SheetDescription>表示条件を変更</SheetDescription>
+            <SheetDescription>表示条件を変更します</SheetDescription>
           </SheetHeader>
-          <div className="mt-4 space-y-5 px-1">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">メディア</p>
-              <div className="grid grid-cols-3 gap-1.5">
+          <div className="space-y-6 px-4 pb-4">
+            <fieldset>
+              <legend className="mb-2 text-xs font-medium text-muted-foreground">
+                メディア
+              </legend>
+              <div className="grid grid-cols-3 gap-2">
                 {mediaTypes.map((t) => (
                   <button
                     key={t.value}
                     type="button"
+                    aria-pressed={mediaType === t.value}
                     onClick={() => onMediaTypeChange(t.value as MediaType)}
                     className={cn(
-                      "h-9 rounded-lg text-sm font-medium transition-colors",
+                      "h-11 rounded-md text-sm font-medium transition-colors",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       mediaType === t.value
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground hover:text-foreground",
@@ -161,45 +181,62 @@ export function AnimeFilter({
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">並び順</p>
+              <Label
+                htmlFor="mobile-sort-select"
+                className="mb-2 text-xs font-medium text-muted-foreground"
+              >
+                並び順
+              </Label>
               <Select value={sortBy} onValueChange={onSortChange}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="mobile-sort-select" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {sortOptions.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">順序</p>
-              <div className="grid grid-cols-2 gap-1.5">
+            <fieldset>
+              <legend className="mb-2 text-xs font-medium text-muted-foreground">
+                順序
+              </legend>
+              <div className="grid grid-cols-2 gap-2">
                 {(["desc", "asc"] as const).map((order) => (
                   <button
                     key={order}
                     type="button"
+                    aria-pressed={sortOrder === order}
                     onClick={() => onSortOrderChange(order)}
                     className={cn(
-                      "h-9 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors",
+                      "flex h-11 items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       sortOrder === order
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {order === "desc" ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />}
+                    {order === "desc" ? (
+                      <ArrowDown className="size-4" aria-hidden="true" />
+                    ) : (
+                      <ArrowUp className="size-4" aria-hidden="true" />
+                    )}
                     {order === "desc" ? "降順" : "昇順"}
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             {activeFilterCount > 0 && (
               <Button variant="outline" onClick={resetFilters} className="w-full">
-                リセット
+                フィルターをリセット
               </Button>
             )}
           </div>

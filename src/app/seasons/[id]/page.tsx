@@ -83,30 +83,47 @@ export default async function SeasonPage({
     throw new Error("Failed to fetch total coin data");
   }
   return (
-    <div className="container mx-auto max-w-5xl px-4 pt-4 pb-8">
-        <Breadcrumb items={[{ label: `${year}年 ${seasonName}` }]} />
+    <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-24 sm:px-6 lg:px-8">
+      <Breadcrumb items={[{ label: `${year}年 ${seasonName}` }]} />
 
-        <h2 className="text-center text-sm text-muted-foreground mb-5">
+      <div className="mb-6">
+        <p className="mb-1 text-xs font-medium text-muted-foreground">
           {seasonType === "current"
-            ? "今期"
+            ? "今期のアニメ一覧"
             : seasonType === "next"
-              ? "来期"
-              : `${year}年 ${seasonName}`}
-          のアニメ
+              ? "来期のアニメ一覧"
+              : "シーズン別アニメ一覧"}
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight leading-tight tabular-nums md:text-3xl">
+          {year}年 {seasonName}アニメ
+        </h1>
+      </div>
+
+      <RankingSection animeList={animeList} coins={coins} />
+
+      <section aria-labelledby="season-works-heading">
+        <h2 id="season-works-heading" className="sr-only">
+          作品一覧
         </h2>
-
-        <RankingSection animeList={animeList} coins={coins} />
-
         <Suspense
           fallback={
-            <div className="flex flex-col items-center gap-3 py-20">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-r-transparent" />
-              <p className="text-xs text-muted-foreground">Loading</p>
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-col items-center gap-3 py-16"
+            >
+              <span
+                aria-hidden="true"
+                className="size-8 animate-spin rounded-full border-2 border-coin/20 border-t-coin motion-reduce:animate-none"
+              />
+              <p className="text-sm text-muted-foreground">読み込み中...</p>
             </div>
           }
         >
           <AnimeGrid season={id} animeList={animeList} coins={coins} />
         </Suspense>
+      </section>
+      <div className="pb-safe" aria-hidden="true" />
     </div>
   );
 }

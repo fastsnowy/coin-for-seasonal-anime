@@ -92,18 +92,18 @@ export default function SeasonNavigation() {
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-2">
       <Select
         value={selectedYear}
         onValueChange={setSelectedYear}
         disabled={isPending}
       >
-        <SelectTrigger className="h-8 w-20 text-xs" aria-label="年">
+        <SelectTrigger size="sm" className="w-24 text-xs tabular-nums" aria-label="年">
           <SelectValue placeholder="年" />
         </SelectTrigger>
         <SelectContent>
           {years.map((y) => (
-            <SelectItem key={y} value={y.toString()}>
+            <SelectItem key={y} value={y.toString()} className="tabular-nums">
               {y}年
             </SelectItem>
           ))}
@@ -115,8 +115,8 @@ export default function SeasonNavigation() {
         onValueChange={(v) => setSelectedSeason(v as Season)}
         disabled={isPending}
       >
-        <SelectTrigger className="h-8 w-16 text-xs" aria-label="季節">
-          <SelectValue placeholder="季" />
+        <SelectTrigger size="sm" className="w-20 text-xs" aria-label="季節">
+          <SelectValue placeholder="季節" />
         </SelectTrigger>
         <SelectContent>
           {seasons.map((s) => (
@@ -129,7 +129,7 @@ export default function SeasonNavigation() {
 
       <Button
         size="sm"
-        className="h-8 px-3 text-xs"
+        className="px-3 text-xs"
         onClick={handleNavigate}
         disabled={isPending || routeId === targetId}
       >
@@ -142,11 +142,11 @@ export default function SeasonNavigation() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>投票内容を破棄しますか？</DialogTitle>
-            <DialogDescription className="pt-2 leading-relaxed">
+            <DialogDescription>
               別のシーズンを表示すると、まだ確定していない投票内容は破棄されます。
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"

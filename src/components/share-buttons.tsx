@@ -1,7 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Copy, ImageDown, Share, Twitter } from "lucide-react";
+import { Icon } from "@iconify/react";
+import { Copy, ImageDown, Share } from "lucide-react";
 import { toast } from "sonner";
 import { useSyncExternalStore } from "react";
 
@@ -40,20 +41,20 @@ export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
   twitterUrl.searchParams.set("text", text);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+    <div className="flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
       {canShare && (
         <Button
           variant="default"
-          className="w-full sm:w-auto gap-2"
+          className="w-full sm:w-auto"
           onClick={handleNativeShare}
         >
-          <Share className="w-4 h-4" />
+          <Share className="size-4" aria-hidden="true" />
           シェアする
         </Button>
       )}
       <Button
         variant={canShare ? "outline" : "default"}
-        className={`w-full sm:w-auto gap-2 ${!canShare ? "bg-[#000000] hover:bg-[#000000]/90 text-white" : ""}`}
+        className="w-full sm:w-auto"
         asChild
       >
         <a
@@ -61,21 +62,25 @@ export function ShareButtons({ shareText, imageUrl }: ShareButtonsProps) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <Twitter className="w-4 h-4 fill-current" />
+          <Icon
+            icon="fa6-brands:x-twitter"
+            aria-hidden="true"
+            className="size-4"
+          />
           Xでシェア
         </a>
       </Button>
       <Button
         variant="outline"
-        className="w-full sm:w-auto gap-2"
+        className="w-full sm:w-auto"
         onClick={handleCopyUrl}
       >
-        <Copy className="w-4 h-4" />
+        <Copy className="size-4" aria-hidden="true" />
         URLをコピー
       </Button>
-      <Button variant="outline" className="w-full sm:w-auto gap-2" asChild>
+      <Button variant="outline" className="w-full sm:w-auto" asChild>
         <a href={imageUrl} download="anicoy-result.png">
-          <ImageDown className="w-4 h-4" />
+          <ImageDown className="size-4" aria-hidden="true" />
           画像を保存
         </a>
       </Button>

@@ -11,38 +11,40 @@ type AnimeInfoTileProps = {
 
 export function AnimeInfoTile({ anime, totalCoins }: AnimeInfoTileProps) {
   return (
-    <div className="flex-1 min-w-0 group relative flex items-center h-20 overflow-hidden rounded-lg border border-border">
+    <div className="group relative flex min-h-24 min-w-0 flex-1 items-center overflow-hidden rounded-lg bg-muted">
       <Thumbnail
         src={anime.image}
         fallbackSrc={anime.imageFallback}
         alt=""
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
-      <div className="absolute inset-0 bg-black/65" />
+      <div className="absolute inset-0 bg-black/70" />
 
-      <div className="relative w-full h-full flex flex-col justify-between p-3 text-white">
-        <div className="flex items-center justify-between text-[10px]">
-          <span className="flex items-center gap-1">
-            <Eye className="h-3 w-3" />
+      <div className="relative flex h-full w-full flex-col justify-between gap-2 p-3 text-white">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="flex items-center gap-1 tabular-nums">
+            <Eye className="size-3.5" aria-hidden="true" />
+            <span className="sr-only">視聴者数 </span>
             {anime.watchersCount.toLocaleString()}
           </span>
           {totalCoins > 0 && (
-            <span className="flex items-center gap-1 text-coin">
-              <Coins className="h-3 w-3" />
+            <span className="flex items-center gap-1 font-semibold text-amber-300 tabular-nums">
+              <Coins className="size-3.5" aria-hidden="true" />
+              <span className="sr-only">総コイン数 </span>
               {totalCoins.toLocaleString()}
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="bg-white/15 backdrop-blur-sm px-1.5 py-0.5 rounded text-[9px] font-medium uppercase">
+          <span className="shrink-0 rounded-sm bg-white/20 px-2 py-1 text-xs leading-none font-medium backdrop-blur-sm">
             {anime.media}
           </span>
-          <h3 className="font-semibold text-xs leading-tight line-clamp-1">
+          <span className="line-clamp-1 text-sm leading-snug font-semibold">
             {anime.title}
-          </h3>
+          </span>
         </div>
       </div>
     </div>
