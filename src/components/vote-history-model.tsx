@@ -22,48 +22,11 @@ export type VoteGroup = {
   items: VoteItem[];
 };
 
-export type SeasonSummary = {
-  season: string;
-  seasonLabel: string;
-  voteCount: number;
-  uniqueWorkCount: number;
-  totalCoins: number;
-  sharePct: number;
-};
-
-export type WorkSummary = {
-  annictId: number;
-  totalCoins: number;
-  voteCount: number;
-  latestSeason: string;
-  latestSeasonLabel: string;
-};
-
 export type VoteOverviewStats = {
-  totalVotes: number;
   seasonCount: number;
   uniqueWorkCount: number;
-  totalEntryCount: number;
   totalCoins: number;
-  avgCoinsPerVote: number;
-  avgWorksPerVote: number;
-  latestSeasonLabel: string | null;
-  seasonSummaries: SeasonSummary[];
-  topWorks: WorkSummary[];
 };
-
-const SEASON_ORDER: Record<Season, number> = {
-  winter: 1,
-  spring: 2,
-  summer: 3,
-  autumn: 4,
-};
-
-function getSeasonSortKey(season: string): number {
-  const match = season.match(/^(\d{4})-(spring|summer|autumn|winter)$/);
-  if (!match) return 0;
-  return Number.parseInt(match[1], 10) * 10 + SEASON_ORDER[match[2] as Season];
-}
 
 export function formatSeasonLabel(season: string): string {
   const match = season.match(/^(\d{4})-(spring|summer|autumn|winter)$/);
@@ -120,97 +83,11 @@ export function collectVoteAnnictIds(groups: VoteGroup[]): number[] {
   );
 }
 
-export function summarizeVoteHistory(
-  groups: VoteGroup[],
-  topWorkLimit = 5,
-): VoteOverviewStats {
-  let totalCoins = 0;
-  let totalEntryCount = 0;
-  const uniqueWorks = new Set<number>();
-
-  const seasonAcc = new Map<
-    string,
-    {
-      season: string;
-      seasonLabel: string;
-      voteCount: number;
-      works: Set<number>;
-      totalCoins: number;
-    }
-  >();
-
-  const workAcc = new Map<number, WorkSummary>();
-
-  for (const group of groups) {
-    totalCoins += group.totalCoins;
-    totalEntryCount += group.items.length;
-
-    let seasonEntry = seasonAcc.get(group.season);
-    if (!seasonEntry) {
-      seasonEntry = {
-        season: group.season,
-        seasonLabel: group.seasonLabel,
-        voteCount: 0,
-        works: new Set<number>(),
-        totalCoins: 0,
-      };
-      seasonAcc.set(group.season, seasonEntry);
-    }
-    seasonEntry.voteCount += 1;
-    seasonEntry.totalCoins += group.totalCoins;
-
-    for (const item of group.items) {
-      uniqueWorks.add(item.annictId);
-      seasonEntry.works.add(item.annictId);
-
-      const existingWork = workAcc.get(item.annictId);
-      if (!existingWork) {
-        workAcc.set(item.annictId, {
-          annictId: item.annictId,
-          totalCoins: item.coinValue,
-          voteCount: 1,
-          latestSeason: group.season,
-          latestSeasonLabel: group.seasonLabel,
-        });
-      } else {
-        existingWork.totalCoins += item.coinValue;
-        existingWork.voteCount += 1;
-      }
-    }
-  }
-
-  const seasonSummaries: SeasonSummary[] = Array.from(seasonAcc.values())
-    .sort((a, b) => getSeasonSortKey(b.season) - getSeasonSortKey(a.season))
-    .map((entry) => ({
-      season: entry.season,
-      seasonLabel: entry.seasonLabel,
-      voteCount: entry.voteCount,
-      uniqueWorkCount: entry.works.size,
-      totalCoins: entry.totalCoins,
-      sharePct:
-        totalCoins > 0 ? Math.round((entry.totalCoins / totalCoins) * 100) : 0,
-    }));
-
-  const topWorks = Array.from(workAcc.values())
-    .sort((a, b) => b.totalCoins - a.totalCoins || b.voteCount - a.voteCount)
-    .slice(0, topWorkLimit);
-
-  const totalVotes = groups.length;
-  const avgCoinsPerVote = totalVotes > 0 ? Math.round(totalCoins / totalVotes) : 0;
-  const avgWorksPerVote =
-    totalVotes > 0 ? Math.round((totalEntryCount / totalVotes) * 10) / 10 : 0;
-
+export function summarizeVoteHistory(groups: VoteGroup[]): VoteOverviewStats {
   return {
-    totalVotes,
-    seasonCount: seasonSummaries.length,
-    uniqueWorkCount: uniqueWorks.size,
-    totalEntryCount,
-    totalCoins,
-    avgCoinsPerVote,
-    avgWorksPerVote,
-    latestSeasonLabel: groups[0]?.seasonLabel ?? null,
-    seasonSummaries,
-    topWorks,
+    seasonCount: new Set(groups.map((group) => group.season)).size,
+    uniqueWorkCount: collectVoteAnnictIds(groups).length,
+    totalCoins: groups.reduce((sum, group) => sum + group.totalCoins, 0),
   };
 }
 
