@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { VoteHistoryBrowser } from "@/components/vote-history-browser";
+import { VoteHistoryList } from "@/components/vote-history-list";
 import {
   collectVoteAnnictIds,
   getUserDisplayName,
@@ -71,7 +71,6 @@ export default async function MyVotesPage() {
   }
 
   const voteGroups = groupVotes(votes);
-  const stats = summarizeVoteHistory(voteGroups);
   const animeById = await getAnimeMapByIds(collectVoteAnnictIds(voteGroups));
 
   const breadcrumbItems = isLinkedAccount
@@ -107,7 +106,7 @@ export default async function MyVotesPage() {
         </>
       }
     >
-      <VoteSummaryStrip stats={stats} />
+      <VoteSummaryStrip stats={summarizeVoteHistory(voteGroups)} />
 
       {voteGroups.length === 0 ? (
         <div className="mt-8 flex flex-col items-center justify-center gap-4 border-y border-border py-16 text-center">
@@ -130,11 +129,13 @@ export default async function MyVotesPage() {
           </Button>
         </div>
       ) : (
-        <VoteHistoryBrowser
-          groups={voteGroups}
-          seasonSummaries={stats.seasonSummaries}
-          animeById={animeById}
-        />
+        <section className="mt-8" aria-label="投票履歴一覧">
+          <VoteHistoryList
+            groups={voteGroups}
+            animeById={animeById}
+            showDeleteAction
+          />
+        </section>
       )}
 
       {user.is_anonymous && (

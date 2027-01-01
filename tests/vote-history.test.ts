@@ -101,72 +101,35 @@ test("collectVoteAnnictIds collects all unique non-null anime IDs across all gro
   assert.deepEqual(collectVoteAnnictIds(groups), [1, 2, 3, 4, 5]);
 });
 
-test("summarizeVoteHistory computes totals, season breakdown order, and top works", () => {
-  const groups = groupVotes([
-    {
-      created_id: "v3",
-      season: "2026-autumn",
-      coin_value: 40,
-      annict_id: 10,
-      created_at: "2026-10-15T10:00:00Z",
-    },
-    {
-      created_id: "v3",
-      season: "2026-autumn",
-      coin_value: 20,
-      annict_id: 20,
-      created_at: "2026-10-15T10:00:00Z",
-    },
-    {
-      created_id: "v2",
-      season: "2026-winter",
-      coin_value: 30,
-      annict_id: 20,
-      created_at: "2026-01-15T10:00:00Z",
-    },
-    {
-      created_id: "v1",
-      season: "2026-summer",
-      coin_value: 10,
-      annict_id: 30,
-      created_at: "2026-07-15T10:00:00Z",
-    },
-  ]);
-
-  const stats = summarizeVoteHistory(groups, 2);
-  assert.equal(stats.totalVotes, 3);
-  assert.equal(stats.seasonCount, 3);
-  assert.equal(stats.uniqueWorkCount, 3);
-  assert.equal(stats.totalEntryCount, 4);
-  assert.equal(stats.totalCoins, 100);
-  assert.equal(stats.avgCoinsPerVote, 33);
-  assert.equal(stats.avgWorksPerVote, 1.3);
-  assert.equal(stats.latestSeasonLabel, "2026年秋");
+test("summarizeVoteHistory counts each season and work once and totals coins", () => {
+  const row = (created_id: string, season: string, annict_id: number, coin_value: number) => ({
+    created_id,
+    season,
+    annict_id,
+    coin_value,
+    created_at: "2026-10-15T10:00:00Z",
+  });
 
   assert.deepEqual(
-    stats.seasonSummaries.map((s) => s.season),
-    ["2026-autumn", "2026-summer", "2026-winter"],
-  );
-  assert.equal(stats.seasonSummaries[0].sharePct, 60);
-
-  assert.deepEqual(
-    stats.topWorks.map((w) => ({ id: w.annictId, coins: w.totalCoins, count: w.voteCount })),
-    [
-      { id: 20, coins: 50, count: 2 },
-      { id: 10, coins: 40, count: 1 },
-    ],
+    summarizeVoteHistory(
+      groupVotes([
+        row("v4", "2026-autumn", 10, 40),
+        row("v4", "2026-autumn", 20, 20),
+        row("v3", "2026-autumn", 10, 5),
+        row("v2", "2026-summer", 20, 30),
+        row("v1", "2026-winter", 30, 10),
+      ]),
+    ),
+    { seasonCount: 3, uniqueWorkCount: 3, totalCoins: 105 },
   );
 });
 
 test("summarizeVoteHistory handles empty history", () => {
-  const stats = summarizeVoteHistory([]);
-  assert.equal(stats.totalVotes, 0);
-  assert.equal(stats.seasonCount, 0);
-  assert.equal(stats.uniqueWorkCount, 0);
-  assert.equal(stats.totalCoins, 0);
-  assert.equal(stats.latestSeasonLabel, null);
-  assert.deepEqual(stats.seasonSummaries, []);
-  assert.deepEqual(stats.topWorks, []);
+  assert.deepEqual(summarizeVoteHistory([]), {
+    seasonCount: 0,
+    uniqueWorkCount: 0,
+    totalCoins: 0,
+  });
 });
 
 test("formatSeasonLabel and user metadata helpers normalize values", () => {
